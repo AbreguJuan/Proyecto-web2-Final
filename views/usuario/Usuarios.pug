@@ -1,0 +1,19 @@
+extends ../layout.pug
+
+block content
+    h1 Usuarios
+    //-Buscador por nombre de usuario
+    form.buscador(action="/usuarios" method="GET")
+        input(type="text", name="buscar", placeholder="Buscar usuario", value=buscar || '')
+        button(type="submit") Buscar
+    div.seguidores
+        if Usuarios && Usuarios.length > 0
+            each usuario in Usuarios
+                div
+                    if usuario.avatarSrc
+                        img.avatar(src=usuario.avatarSrc, alt="Avatar", style="width:40px;height:40px;margin:0 10px 0 0;vertical-align:middle")
+                    a(href=`/usuario/${usuario.username}`) #{usuario.username}
+                    if usuario.firstName || usuario.lastName
+                        span  - #{usuario.firstName || ''} #{usuario.lastName || ''}
+        else
+            p No se encontraron usuarios

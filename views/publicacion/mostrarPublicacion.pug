@@ -43,23 +43,30 @@ block content
 
                     if Publicacion.Comentarios && Publicacion.Comentarios.length > 0
                         each comentario in Publicacion.Comentarios
+                            //-El autor puede ser null si borró su cuenta
+                            - const autor = comentario.AutorDelComentario
                             div
-                                a(href=`/usuario/${comentario.AutorDelComentario.username}`) #{comentario.AutorDelComentario.firstName || comentario.AutorDelComentario.username}
-                                p #{comentario.comentario}
+                                if autor
+                                    a(href=`/usuario/${autor.username}`) #{autor.firstName || autor.username}
+                                    p #{comentario.comentario}
+                                else
+                                    //-Autor eliminado: se censura el contenido del comentario
+                                    span Usuario eliminado
+                                    p.censurado [Comentario censurado]
                                 p #{new Date(comentario.createdAt).toLocaleDateString('es-AR')}
 
-                                //-Editar: solo el autor del comentario (se despliega al hacer clic)
-                                if currentUser && currentUser.username === comentario.AutorDelComentario.username
-                                    details
-                                        summary Editar
-                                        form(action=`/publicacion/${Publicacion.idPublicacion}/comentario/${comentario.idComentario}/editar` method="POST")
-                                            input(type="text", name="comentario", value=comentario.comentario, required)
-                                            button(type="submit") Guardar
+                            //-Editar: solo el autor del comentario
+                            if currentUser && autor && currentUser.username === autor.username
+                                details
+                                    summary Editar
+                                    form(action=`/publicacion/${Publicacion.idPublicacion}/comentario/${comentario.idComentario}/editar` method="POST")
+                                        input(type="text", name="comentario", value=comentario.comentario, required)
+                                        button(type="submit") Guardar
 
-                                //-Borrar: autor del comentario o dueño del post
-                                if currentUser && (currentUser.username === comentario.AutorDelComentario.username || currentUser.username === Publicacion.Autor.username)
-                                    form(action=`/publicacion/${Publicacion.idPublicacion}/comentario/${comentario.idComentario}/borrar` method="POST" onsubmit="return confirm('¿Borrar este comentario?')")
-                                        button(type="submit") Borrar
+                            //-Borrar: autor del comentario o dueño del post
+                            if currentUser && ((autor && currentUser.username === autor.username) || currentUser.username === Publicacion.Autor.username)
+                                form(action=`/publicacion/${Publicacion.idPublicacion}/comentario/${comentario.idComentario}/borrar` method="POST" onsubmit="return confirm('¿Borrar este comentario?')")
+                                    button(type="submit") Borrar
                     else
                         p No hay comentarios aún
 

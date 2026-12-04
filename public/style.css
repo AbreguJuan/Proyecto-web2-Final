@@ -206,7 +206,7 @@ button[type="submit"]:hover {
 }
 
 /* ===== BUSCADOR ===== */
-form[action*="buscar"] {
+form[action*="buscar"], form.buscador {
     display: flex;
     gap: 10px;
     padding: 0;
@@ -215,7 +215,7 @@ form[action*="buscar"] {
     margin-bottom: 30px;
 }
 
-form[action*="buscar"] input {
+form[action*="buscar"], form.buscador input {
     flex: 1;
     padding: 10px 16px;
     background-color: var(--surface);
@@ -225,11 +225,11 @@ form[action*="buscar"] input {
     outline: none;
 }
 
-form[action*="buscar"] input:focus {
+form[action*="buscar"], form.buscador input:focus {
     border-color: var(--gold);
 }
 
-form[action*="buscar"] button {
+form[action*="buscar"], form.buscador button {
     padding: 10px 20px;
 }
 
@@ -371,6 +371,12 @@ a[href*="crearPublicacion"]:hover {
 
 .comentario form input[type="text"] {
     margin-bottom: 8px;
+}
+
+/* Comentarios de usuarios eliminados */
+.censurado {
+    font-style: italic;
+    color: var(--text-muted);
 }
 
 /* ===== PERFIL USUARIO ===== */

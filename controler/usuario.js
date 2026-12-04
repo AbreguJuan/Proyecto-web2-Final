@@ -1,3 +1,5 @@
+import sequelize from '../modelos/config.js'
+import { Op } from 'sequelize'
 import { Usuario } from '../modelos/tablas/Usuario.js'
 import { Publicacion } from '../modelos/tablas/Publicacion.js'
 import { Imagen } from '../modelos/tablas/Imagen.js'
@@ -236,6 +238,78 @@ export async function postEditarUsuario(req, res) {
 
         await usuario.update(datos)
         res.redirect(`/usuario/${username}`)
+    } catch (error) {
+        console.log(error)
+        res.redirect(`/usuario/${username}`)
+    }
+}
+
+// Lista todos los usuarios (se puede filtrar por nombre de usuario)
+export async function listarUsuarios(req, res) {
+    try {
+        const { buscar } = req.query
+        const usuarios = await Usuario.findAll({
+            // Solo los campos necesarios: no se manda la contraseña a la vista
+            attributes: ['idUsuario', 'username', 'firstName', 'lastName', 'avatar', 'avatarTipo'],
+            where: buscar ? { username: { [Op.iLike]: `%${buscar}%` } } : {},
+            order: [['username', 'ASC']]
+        })
+
+        const lista = usuarios.map(u => {
+            const json = u.toJSON()
+            // Arma el avatar solo si tiene el tipo guardado, y saca el binario de la vista
+            if (json.avatar && json.avatarTipo) {
+                json.avatarSrc = `${json.avatarTipo},${Buffer.from(json.avatar).toString('base64')}`
+            }
+            delete json.avatar
+            return json
+        })
+
+        res.render('usuario/usuarios', { Usuarios: lista, buscar })
+    } catch (error) {
+        console.log(error)
+        res.redirect('/publicaciones')
+    }
+}
+
+// Borra la cuenta (solo el dueño, pidiendo la contraseña)
+export async function deleteUsuario(req, res) {
+    const username = res.locals.currentUser.username
+    try {
+        // Solo se puede borrar la propia cuenta
+        if (req.params.username !== username) {
+            return res.redirect(`/usuario/${username}`)
+        }
+
+        const usuario = await Usuario.findByPk(res.locals.currentUser.id)
+        const password = (req.body.password || '').trim()
+
+        // Pide la contraseña para evitar borrados accidentales o desde una sesión ajena
+        if (!usuario || !(await usuario.validatePassword(password))) {
+            return res.status(400).render('usuario/editarUsuario', {
+                alert: { status: 'error', text: 'La contraseña es incorrecta, la cuenta no se borró' },
+                Usuario: usuarioParaVista(usuario)
+            })
+        }
+
+        // Transacción: se hace todo o nada
+        const t = await sequelize.transaction()
+        try {
+            // Borra sus relaciones de seguimiento (los que lo siguen y a los que sigue)
+            await Seguidores.destroy({
+                where: { [Op.or]: [{ idUsuario: usuario.idUsuario }, { idUsuarioSeguido: usuario.idUsuario }] },
+                transaction: t
+            })
+            // Con paranoid esto solo marca deletedAt, no borra la fila
+            await usuario.destroy({ transaction: t })
+            await t.commit()
+        } catch (error) {
+            await t.rollback()
+            throw error
+        }
+
+        // Cierra la sesión y vuelve al inicio
+        req.session.destroy(() => res.redirect('/'))
     } catch (error) {
         console.log(error)
         res.redirect(`/usuario/${username}`)

@@ -6,7 +6,9 @@ import {
     mostrarSeguidores,
     mostrarSiguiendo,
     getEditarUsuario,
-    postEditarUsuario
+    postEditarUsuario,
+    listarUsuarios,
+    deleteUsuario
 } from "../controler/usuario.js"
 import { authMiddleware } from '../middleware/autentificacion.js'
 
@@ -24,7 +26,10 @@ usuarioRouter.get('/usuario/:username/seguidores', authMiddleware, mostrarSeguid
 usuarioRouter.get('/usuario/:username/siguiendo', authMiddleware, mostrarSiguiendo)
 // Editar perfil (solo el dueño)
 usuarioRouter.get('/usuario/:username/editar', authMiddleware, getEditarUsuario)
-
 usuarioRouter.post('/usuario/:username/editar', authMiddleware, postEditarUsuario)
+// Lista de todos los usuarios
+usuarioRouter.get('/usuarios', authMiddleware, listarUsuarios)
+// Borrar la propia cuenta
+usuarioRouter.post('/usuario/:username/eliminar', authMiddleware, deleteUsuario)
 
 export default usuarioRouter

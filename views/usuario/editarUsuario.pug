@@ -38,4 +38,13 @@ block content
         button(type="submit") Guardar cambios
     a(href=`/usuario/${Usuario.username}`) Cancelar
 
+    //-Borrar cuenta
+    h3 Borrar cuenta
+        p Tu perfil y tus publicaciones dejarán de verse y no vas a poder ingresar más.
+        form(action=`/usuario/${Usuario.username}/eliminar` method="POST" onsubmit="return confirm('¿Seguro que querés borrar tu cuenta?')")
+            div
+                label Tu contraseña:
+                input(type="password", name="password", required)
+            button(type="submit") Borrar mi cuenta
+
     script(src="/scriptAvatar.js")

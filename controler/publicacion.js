@@ -23,7 +23,7 @@ export async function mostrarPublicacion(req, res) {
         const publicacion = await Publicacion.findOne({
             where: { idPublicacion },
             include: [
-                { model: Usuario, as: 'Autor' },
+                { model: Usuario, as: 'Autor', required: true }, // si el autor está borrado, el post no aparece
                 { model: Imagen },
                 { model: Etiqueta },
                 {
@@ -62,7 +62,7 @@ export async function mostrarPublicaciones(req, res) {
     try {
         const publicaciones = await Publicacion.findAll({
             include: [
-                { model: Usuario, as: 'Autor' },
+                { model: Usuario, as: 'Autor', required: true }, // si el autor está borrado, el post no aparece
                 { model: Imagen },
                 { model: Etiqueta },
                 { model: Comentario },
@@ -151,6 +151,9 @@ export const postCrearPublicaion = async (req, res) => {
 export async function buscarPublicaciones(req, res) {
     const { buscar } = req.query
     try {
+        // Descarta los posts cuyo autor fue borrado
+        const visibles = publicaciones.filter(post => post.Autor)
+        
         const publicaciones = await Publicacion.findAll({
             include: [
                 { model: Usuario, as: 'Autor', required: false },

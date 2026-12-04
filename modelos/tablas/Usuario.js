@@ -59,6 +59,7 @@ Usuario.init(
     createdAt: true, //cada vez que cree un usuario coloca la fecha de creacion
     deletedAt: true, //cada vez que borre un usuario coloca la fecha de eliminacion
     updatedAt: false, //cada vez que actualice un usuario coloca la fecha de actualizacion
+    paranoid: true, // destroy() ya no borra: solo marca deletedAt y Sequelize oculta al usuario
     //Para encriptar la password
     hooks: {
         beforeSave: async (usuario) => {
