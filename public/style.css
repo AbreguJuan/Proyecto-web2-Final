@@ -1,285 +1,292 @@
-/* ===== GENERAL ===== */
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f5f5f5;
-    color: #333;
+/* ===== GOOGLE FONTS ===== */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;500&display=swap');
+
+/* ===== VARIABLES ===== */
+:root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --border: #2a2a2a;
+    --gold: #c9a84c;
+    --gold-light: #e2c07a;
+    --text: #e8e8e8;
+    --text-muted: #888;
+    --error: #c0392b;
+    --success: #27ae60;
+}
+
+/* ===== RESET ===== */
+* {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
- 
+
+/* ===== BASE ===== */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
 a {
-    color: #333;
+    color: var(--gold);
     text-decoration: none;
 }
- 
+
 a:hover {
-    text-decoration: underline;
+    color: var(--gold-light);
 }
- 
-h1, h2, h3 {
-    color: #333;
+
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 20px;
 }
- 
+
+h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+
+h3 {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+p {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
 /* ===== NAV ===== */
 nav {
-    background-color: #333;
-    padding: 10px 20px;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 30px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
- 
+
 nav ul {
     list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
-    gap: 15px;
     align-items: center;
+    height: 60px;
+    gap: 5px;
 }
- 
+
+nav ul li:first-child {
+    margin-right: auto;
+}
+
 nav ul li a {
-    color: white;
-    font-size: 14px;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
 }
- 
+
+nav ul li:first-child a {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+    padding-left: 0;
+}
+
 nav ul li a:hover {
-    text-decoration: underline;
+    color: var(--gold);
+    background-color: rgba(201, 168, 76, 0.08);
 }
- 
+
 /* ===== MAIN ===== */
 main {
-    max-width: 900px;
-    margin: 30px auto;
+    max-width: 1200px;
+    margin: 40px auto;
     padding: 0 20px;
 }
- 
-/* ===== FORMULARIOS ===== */
+
+/* ===== FORMULARIOS AUTH ===== */
 form {
-    background-color: white;
-    padding: 20px;
-    border: 1px solid #ccc;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 30px;
     margin-bottom: 15px;
 }
- 
+
 form div {
-    margin-bottom: 12px;
+    margin-bottom: 16px;
 }
- 
+
 label {
     display: block;
-    margin-bottom: 4px;
-    font-size: 14px;
-    color: #555;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
 }
- 
+
 input[type="text"],
 input[type="email"],
 input[type="password"] {
     width: 100%;
-    padding: 8px;
-    border: 1px solid #ccc;
-    background-color: #fafafa;
+    padding: 10px 14px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
     font-size: 14px;
-    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s;
 }
- 
+
 input[type="text"]:focus,
 input[type="email"]:focus,
 input[type="password"]:focus {
-    border-color: #999;
-    outline: none;
-    background-color: white;
+    border-color: var(--gold);
 }
- 
+
 select {
-    padding: 6px;
-    border: 1px solid #ccc;
-    background-color: #fafafa;
+    padding: 8px 12px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
     font-size: 14px;
-}
- 
-button[type="submit"] {
-    background-color: #333;
-    color: white;
-    padding: 8px 18px;
-    border: none;
-    font-size: 14px;
+    outline: none;
     cursor: pointer;
-    margin-top: 5px;
 }
- 
+
+select:focus {
+    border-color: var(--gold);
+}
+
+button[type="submit"] {
+    background-color: var(--gold);
+    color: #000;
+    border: none;
+    padding: 10px 22px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
 button[type="submit"]:hover {
-    background-color: #555;
+    background-color: var(--gold-light);
 }
- 
+
 /* ===== ALERTAS ===== */
 .alert.error {
-    background-color: #ffe0e0;
-    border: 1px solid #cc0000;
-    padding: 10px;
-    margin-bottom: 10px;
-    font-size: 14px;
-    color: #cc0000;
+    background-color: rgba(192, 57, 43, 0.15);
+    border: 1px solid var(--error);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #e74c3c;
 }
- 
+
 .alert.success {
-    background-color: #e0ffe0;
-    border: 1px solid #007700;
-    padding: 10px;
-    margin-bottom: 10px;
-    font-size: 14px;
-    color: #007700;
-}
- 
-/* ===== PUBLICACIONES ===== */
-.publicacion {
-    background-color: white;
-    border: 1px solid #ccc;
-    padding: 15px;
-    margin-bottom: 20px;
-}
- 
-.publicacion h2 {
-    margin: 0 0 8px 0;
-    font-size: 20px;
-}
- 
-.publicacion h3 {
-    margin: 0 0 10px 0;
-    font-size: 15px;
-    font-weight: normal;
-    color: #555;
-}
- 
-.publicacion img {
-    width: 300px;
-    border: 1px solid #ccc;
-    margin: 5px 5px 10px 0;
-    display: block;
-}
- 
-.publicacion p {
+    background-color: rgba(39, 174, 96, 0.15);
+    border: 1px solid var(--success);
+    padding: 12px 16px;
+    margin-bottom: 16px;
     font-size: 13px;
-    color: #777;
-    margin: 4px 0;
+    color: #2ecc71;
 }
- 
-.publicacion a {
-    font-size: 13px;
-    color: #333;
-    display: inline-block;
-    margin-right: 10px;
-}
- 
-/* ===== COMENTARIOS ===== */
-.comentario {
-    border-top: 1px solid #ccc;
-    margin-top: 15px;
-    padding-top: 15px;
-}
- 
-.comentario h3 {
-    font-size: 15px;
-    margin-bottom: 10px;
-}
- 
-.comentario div {
-    border-bottom: 1px solid #eee;
-    padding: 8px 0;
-    font-size: 13px;
-}
- 
-/* ===== ME GUSTA / VALORACION ===== */
-.megusta {
-    margin: 10px 0;
-}
- 
-.megusta form {
-    display: inline;
-    padding: 0;
-    border: none;
-    background: none;
-    margin: 0;
-}
- 
-.megusta button {
-    background-color: #555;
-    color: white;
-    padding: 5px 12px;
-    border: none;
-    font-size: 13px;
-    cursor: pointer;
-}
- 
-.megusta button:hover {
-    background-color: #777;
-}
- 
-/* ===== PERFIL USUARIO ===== */
-.perfil {
-    background-color: white;
-    border: 1px solid #ccc;
-    padding: 20px;
-    margin-bottom: 20px;
-}
- 
-.perfil h1 {
-    margin: 0 0 8px 0;
-}
- 
-.perfil p {
-    font-size: 14px;
-    color: #555;
-    margin: 4px 0;
-}
- 
-.perfil a {
-    font-size: 13px;
-    margin-right: 10px;
-}
- 
+
 /* ===== BUSCADOR ===== */
 form[action*="buscar"] {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     padding: 0;
     border: none;
     background: none;
-    margin-bottom: 20px;
+    margin-bottom: 30px;
 }
- 
+
 form[action*="buscar"] input {
-    width: 250px;
-    padding: 7px;
-    border: 1px solid #ccc;
+    flex: 1;
+    padding: 10px 16px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
     font-size: 14px;
+    outline: none;
 }
- 
+
+form[action*="buscar"] input:focus {
+    border-color: var(--gold);
+}
+
 form[action*="buscar"] button {
-    padding: 7px 15px;
-    background-color: #333;
-    color: white;
-    border: none;
-    font-size: 14px;
-    cursor: pointer;
+    padding: 10px 20px;
 }
- 
-/* ===== LINKS DE ACCION ===== */
+
+/* ===== LINK CREAR PUBLICACION ===== */
 a[href*="crearPublicacion"] {
     display: inline-block;
-    background-color: #333;
-    color: white;
-    padding: 8px 15px;
+    background-color: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 8px 18px;
     font-size: 13px;
-    margin-bottom: 20px;
+    margin-bottom: 25px;
+    transition: background-color 0.2s, color 0.2s;
 }
- 
+
 a[href*="crearPublicacion"]:hover {
-    background-color: #555;
-    text-decoration: none;
+    background-color: var(--gold);
+    color: #000;
 }
- 
-/* ===== SEGUIDORES ===== */
-div:has(a[href*="seguidores"]) {
-    margin: 10px 0;
+
+/* ===== GRILLA MASONRY ESTILO PINTEREST ===== */
+.grilla {
+    columns: 4;        /* ✅ más columnas */
+    column-gap: 12px;
+}
+
+/* ===== PUBLICACION CARD ===== */
+.publicacion {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0;
+    margin-bottom: 12px;
+    break-inside: avoid;
+    transition: border-color 0.2s, transform 0.2s;
+    overflow: hidden;
+}
+
+.publicacion img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+    max-height: 300px;   /* limita la altura de las imágenes */
+}
+
+.publicacion-body {
+    padding: 10px;       /* menos padding */
+}
+
+.publicacion-body h2 {
+    font-size: 13px;     /* más chico */
+    margin-bottom: 3px;
+}
+
+.publicacion-body h3 {
+    font-size: 11px;
+    margin-bottom: 6px;
 }
 
 /* ===== ETIQUETAS ===== */
@@ -291,9 +298,159 @@ div:has(a[href*="seguidores"]) {
 }
 
 .etiqueta {
-    background-color: #eee;
-    border: 1px solid #ccc;
-    padding: 3px 8px;
+    background-color: rgba(201, 168, 76, 0.1);
+    border: 1px solid rgba(201, 168, 76, 0.3);
+    color: var(--gold);
+    padding: 2px 8px;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+}
+
+/* ===== ME GUSTA / VALORACION ===== */
+.megusta {
+    margin: 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.megusta form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: none;
+    margin: 0;
+}
+
+.megusta button {
+    background-color: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 4px 12px;
     font-size: 12px;
-    color: #555;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.megusta button:hover {
+    background-color: var(--gold);
+    color: #000;
+}
+
+/* ===== COMENTARIOS ===== */
+.comentario {
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+    padding-top: 16px;
+}
+
+.comentario h3 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.comentario div {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 0;
+    font-size: 13px;
+}
+
+.comentario form {
+    margin-top: 14px;
+    padding: 0;
+    border: none;
+    background: none;
+}
+
+.comentario form input[type="text"] {
+    margin-bottom: 8px;
+}
+
+/* ===== PERFIL USUARIO ===== */
+.perfil {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 30px;
+    max-width: 700px;
+}
+
+.perfil h1 {
+    margin-bottom: 8px;
+}
+
+.perfil p {
+    margin: 4px 0;
+}
+
+.perfil a {
+    font-size: 13px;
+    margin-right: 14px;
+}
+
+.perfil form {
+    display: inline;
+    padding: 0;
+    border: none;
+    background: none;
+    margin: 0;
+}
+
+/* ===== SEGUIDORES ===== */
+.seguidores div {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.seguidores div:hover {
+    border-color: var(--gold);
+}
+
+/* ===== INPUT FILE ===== */
+input[type="file"] {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* ===== MOSTRAR PUBLICACION INDIVIDUAL ===== */
+.publicacion-individual {
+    max-width: 700px;
+    margin: 0 auto;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.publicacion-individual img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.publicacion-individual-body {
+    padding: 20px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+    .grilla { columns: 3; }
+}
+
+@media (max-width: 600px) {
+    .grilla { columns: 2; }
+}
+
+@media (max-width: 380px) {
+    .grilla { columns: 1; }
 }

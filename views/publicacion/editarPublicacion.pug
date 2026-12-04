@@ -1,0 +1,14 @@
+extends ../layout.pug
+
+block content
+    h1 Editar Publicación
+    div.publicacion-individual
+        div.publicacion-individual-body
+            form(action=`/publicacion/${Publicacion.idPublicacion}/editar` method="POST")
+                div
+                    label Título:
+                    input(type="text", name="titulo", value=Publicacion.titulo, required)
+                div
+                    label Contenido:
+                    input(type="text", name="contenido", value=Publicacion.contenido, required)
+                button(type="submit") Guardar cambios

@@ -2,50 +2,52 @@ extends ../layout.pug
 //-Muestro la publicacion Selecionada para comentar
 block content
     if Publicacion
-        div.publicacion
-            h2 #{Publicacion.titulo}
-            h3 #{Publicacion.contenido}
+        //-Botones Editar y Borrar (solo si es el autor)
+        if currentUser && currentUser.username === Publicacion.Autor.username
+            a(href=`/publicacion/${Publicacion.idPublicacion}/editar`) Editar
+            form(action=`/publicacion/${Publicacion.idPublicacion}/eliminar` method="POST" onsubmit="return confirm('¿Seguro que querés borrar esta publicación?')")
+                button(type="submit") Borrar
+        div.publicacion-individual
             if Publicacion.Imagens
                 each imagen in Publicacion.Imagens
-                    img(src=imagen.src, style="width:300px")
-            div.etiqueta
-                if Publicacion.Etiqueta
-                    each etiqueta in Publicacion.Etiqueta
-                        span.etiqueta #{etiqueta.etiqueta}
-            //-Autor
-            a(href=`/usuario/${Publicacion.Autor.username}`) Creado por: #{Publicacion.Autor.firstName || Publicacion.Autor.username}
-            //-Seguir
-            a(href=`/usuario/${Publicacion.Autor.username}`) #{Publicacion.Autor.firstName || Publicacion.Autor.username}
-            if currentUser && currentUser.username !== Publicacion.Autor.username
-                form(action=`/usuario/${Publicacion.Autor.username}/${Publicacion.Autor.idUsuario}/seguir` method="POST")
-                    button(type="submit") Seguir
-            //-Valorar
-            div.megusta
-                form(action=`/publicacion/${Publicacion.idPublicacion}/valoracion` method="POST")
-                    select(name="puntuacion")
-                        option(value="1") ⭐
-                        option(value="2") ⭐⭐
-                        option(value="3") ⭐⭐⭐
-                        option(value="4") ⭐⭐⭐⭐
-                        option(value="5") ⭐⭐⭐⭐⭐
-                    button(type="submit") Valorar
-                p Promedio: #{Publicacion.Valoracions ? (Publicacion.Valoracions.reduce((a, b) => a + b.puntuacion, 0) / Publicacion.Valoracions.length).toFixed(1) : 'Sin valoraciones'} ⭐
-            
-            div.comentario
-                h3 Comentarios
-                if Publicacion.Comentarios
-                    each comentario in Publicacion.Comentarios
-                        div
-                            a(href=`/usuario/${comentario.AutorDelComentario.username}`) #{comentario.AutorDelComentario.firstName || comentario.AutorDelComentario.username}
-                            p #{comentario.comentario}
-                            p #{new Date(comentario.createdAt).toLocaleDateString('es-AR')}
-                else
-                    p No hay comentarios aún
-
-
-                div
-                    form(action=`/publicacion/${Publicacion.idPublicacion}/comentario` method="POST")
-                        div
-                            label Comentario:
+                    img(src=imagen.src)
+            div.publicacion-individual-body
+                h2 #{Publicacion.titulo}
+                h3 #{Publicacion.contenido}
+                div.etiquetas
+                    if Publicacion.Etiqueta
+                        each etiqueta in Publicacion.Etiqueta
+                            span.etiqueta #{etiqueta.etiqueta}
+                p Creado por: 
+                    a(href=`/usuario/${Publicacion.Autor.username}`) #{Publicacion.Autor.firstName || Publicacion.Autor.username}
+                if currentUser && currentUser.username !== Publicacion.Autor.username
+                    form(action=`/usuario/${Publicacion.Autor.username}/${Publicacion.Autor.idUsuario}/seguir` method="POST")
+                        button(type="submit") Seguir
+                div.megusta
+                    form(action=`/publicacion/${Publicacion.idPublicacion}/valoracion` method="POST")
+                        select(name="puntuacion")
+                            option(value="1") ⭐
+                            option(value="2") ⭐⭐
+                            option(value="3") ⭐⭐⭐
+                            option(value="4") ⭐⭐⭐⭐
+                            option(value="5") ⭐⭐⭐⭐⭐
+                        button(type="submit") Valorar
+                    p Promedio: #{Publicacion.Valoracions ? (Publicacion.Valoracions.reduce((a, b) => a + b.puntuacion, 0) / Publicacion.Valoracions.length).toFixed(1) : 'Sin valoraciones'} ⭐
+                div.comentario
+                    h3 Comentarios
+                    if Publicacion.Comentarios && Publicacion.Comentarios.length > 0
+                        each comentario in Publicacion.Comentarios
+                            div
+                                a(href=`/usuario/${comentario.AutorDelComentario.username}`) #{comentario.AutorDelComentario.firstName || comentario.AutorDelComentario.username}
+                                p #{comentario.comentario}
+                                p #{new Date(comentario.createdAt).toLocaleDateString('es-AR')}
+                    else
+                        p No hay comentarios aún
+                    div
+                        form(action=`/publicacion/${Publicacion.idPublicacion}/comentario` method="POST")
+                            div
+                                label Comentario:
                                 input(type="text", name="comentario", required)
-                        button(type="submit") Comentar
+                            button(type="submit") Comentar
+    else
+        h1 No se encontró la publicación

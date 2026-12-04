@@ -7,6 +7,9 @@ import {
     buscarPublicaciones,
     postMeGusta,
     postValoracion,
+    getEditarPublicacion,
+    putEditarPublicacion,
+    deletePublicacion
 } from "../controler/publicacion.js"
 import { postPublicarComentario } from "../controler/comentario.js"
 import { authMiddleware } from '../middleware/autentificacion.js'
@@ -30,4 +33,9 @@ publicacionRouter.post('/publicacion/:id/megusta', authMiddleware, postMeGusta)
 
 publicacionRouter.post('/publicacion/:id/valoracion', authMiddleware, postValoracion)
 
+publicacionRouter.get('/publicacion/:id/editar', authMiddleware, getEditarPublicacion)
+
+publicacionRouter.post('/publicacion/:id/editar', authMiddleware, putEditarPublicacion)
+// Borra una publicación (solo el autor)
+publicacionRouter.post('/publicacion/:id/eliminar', authMiddleware, deletePublicacion)
 export default publicacionRouter
