@@ -1,7 +1,7 @@
 import { Model, DataTypes } from "sequelize";
 import sequelize from "../config.js";
 
-export class Publicacion extends Model {}
+export class Publicacion extends Model { }
 
 Publicacion.init(
     {
@@ -21,7 +21,12 @@ Publicacion.init(
         fecha: {
             type: DataTypes.DATE,
             defaultValue: DataTypes.NOW
-        }
+        },
+        // Si es true, nadie puede agregar comentarios nuevos
+        comentariosCerrados: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
+        },
     },
     {
         sequelize,

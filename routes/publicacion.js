@@ -11,7 +11,12 @@ import {
     putEditarPublicacion,
     deletePublicacion
 } from "../controler/publicacion.js"
-import { postPublicarComentario } from "../controler/comentario.js"
+import { 
+    postPublicarComentario,
+    editarComentario,
+    borrarComentario,
+    toggleComentarios 
+} from "../controler/comentario.js"
 import { authMiddleware } from '../middleware/autentificacion.js'
 
 const publicacionRouter = Router()
@@ -38,4 +43,11 @@ publicacionRouter.get('/publicacion/:id/editar', authMiddleware, getEditarPublic
 publicacionRouter.post('/publicacion/:id/editar', authMiddleware, putEditarPublicacion)
 // Borra una publicación (solo el autor)
 publicacionRouter.post('/publicacion/:id/eliminar', authMiddleware, deletePublicacion)
+// Comentarios: editar
+publicacionRouter.post('/publicacion/:id/comentario/:idComentario/editar', authMiddleware, editarComentario)
+// Comentarios: borrar
+publicacionRouter.post('/publicacion/:id/comentario/:idComentario/borrar', authMiddleware, borrarComentario)
+// Comentarios: abrir/cerrar
+publicacionRouter.post('/publicacion/:id/comentarios/toggle', authMiddleware, toggleComentarios)
+
 export default publicacionRouter

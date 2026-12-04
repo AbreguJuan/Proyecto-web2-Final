@@ -35,15 +35,38 @@ block content
                     p Promedio: #{Publicacion.Valoracions ? (Publicacion.Valoracions.reduce((a, b) => a + b.puntuacion, 0) / Publicacion.Valoracions.length).toFixed(1) : 'Sin valoraciones'} ⭐
                 div.comentario
                     h3 Comentarios
+
+                    //-Botón para abrir/cerrar (solo el dueño del post)
+                    if currentUser && currentUser.username === Publicacion.Autor.username
+                        form(action=`/publicacion/${Publicacion.idPublicacion}/comentarios/toggle` method="POST")
+                            button(type="submit") #{Publicacion.comentariosCerrados ? 'Abrir comentarios' : 'Cerrar comentarios'}
+
                     if Publicacion.Comentarios && Publicacion.Comentarios.length > 0
                         each comentario in Publicacion.Comentarios
                             div
                                 a(href=`/usuario/${comentario.AutorDelComentario.username}`) #{comentario.AutorDelComentario.firstName || comentario.AutorDelComentario.username}
                                 p #{comentario.comentario}
                                 p #{new Date(comentario.createdAt).toLocaleDateString('es-AR')}
+
+                                //-Editar: solo el autor del comentario (se despliega al hacer clic)
+                                if currentUser && currentUser.username === comentario.AutorDelComentario.username
+                                    details
+                                        summary Editar
+                                        form(action=`/publicacion/${Publicacion.idPublicacion}/comentario/${comentario.idComentario}/editar` method="POST")
+                                            input(type="text", name="comentario", value=comentario.comentario, required)
+                                            button(type="submit") Guardar
+
+                                //-Borrar: autor del comentario o dueño del post
+                                if currentUser && (currentUser.username === comentario.AutorDelComentario.username || currentUser.username === Publicacion.Autor.username)
+                                    form(action=`/publicacion/${Publicacion.idPublicacion}/comentario/${comentario.idComentario}/borrar` method="POST" onsubmit="return confirm('¿Borrar este comentario?')")
+                                        button(type="submit") Borrar
                     else
                         p No hay comentarios aún
-                    div
+
+                    //-Formulario nuevo comentario (solo si no están cerrados)
+                    if Publicacion.comentariosCerrados
+                        p Los comentarios están cerrados en esta publicación
+                    else
                         form(action=`/publicacion/${Publicacion.idPublicacion}/comentario` method="POST")
                             div
                                 label Comentario:
