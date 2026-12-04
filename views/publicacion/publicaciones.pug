@@ -6,47 +6,42 @@ block content
 
     div
         a(href='/publicacion/crearPublicacion') Crear nueva publicación
-
+    
     div
         form(action="/publicaciones/buscar" method="GET")
             input(type="text", name="buscar", placeholder="Buscar por etiqueta o usuario")
             button(type="submit") Buscar
 
-    div
-        if Publicacion
-            each post in Publicacion   
+    div.grilla
+        if Publicacion && Publicacion.length > 0
+            each post in Publicacion
                 div.publicacion
-                    a(href=`/publicacion/${post.idPublicacion}`)
-                        h2 #{post.titulo} 
-                    h3 #{post.contenido}
                     if post.Imagens
                         each imagen in post.Imagens
-                            img(src=imagen.src, style="width:300px")
-                    div.etiqueta
-                        if post.Etiqueta
-                            each etiqueta in post.Etiqueta
-                                span.etiqueta #{etiqueta.etiqueta}
-                    //-Autor
-                    a(href=`/usuario/${post.Autor.username}`) Creado por: #{post.Autor.firstName || post.Autor.username}
-                    //-Seguir
-                    a(href=`/usuario/${post.Autor.username}`) #{post.Autor.firstName || post.Autor.username}
-                    if currentUser && currentUser.username !== post.Autor.username
-                        form(action=`/usuario/${post.Autor.username}/${post.Autor.idUsuario}/seguir` method="POST")
-                            button(type="submit") Seguir
-                    //-MeGusta (Valoracion)
-                    form(action=`/publicacion/${post.idPublicacion}/valoracion` method="POST")
-                        select(name="puntuacion")
-                            option(value="1") ⭐
-                            option(value="2") ⭐⭐
-                            option(value="3") ⭐⭐⭐
-                            option(value="4") ⭐⭐⭐⭐
-                            option(value="5") ⭐⭐⭐⭐⭐
-                        button(type="submit") Valorar
-                    p Promedio: #{post.Valoracions ? (post.Valoracions.reduce((a, b) => a + b.puntuacion, 0) / post.Valoracions.length).toFixed(1) : 'Sin valoraciones'} ⭐
-                    //-Cantidad de comentarios
-                    a(href=`/publicacion/${post.idPublicacion}`) Comentarios (#{post.Comentarios ? post.Comentarios.length : 0})
+                            img(src=imagen.src)
+                    div.publicacion-body
+                        a(href=`/publicacion/${post.idPublicacion}`)
+                            h2 #{post.titulo}
+                        h3 #{post.contenido}
+                        div.etiquetas
+                            if post.Etiqueta
+                                each etiqueta in post.Etiqueta
+                                    span.etiqueta #{etiqueta.etiqueta}
+                        a(href=`/usuario/${post.Autor.username}`) #{post.Autor.firstName || post.Autor.username}
+                        div.megusta
+                            form(action=`/publicacion/${post.idPublicacion}/valoracion` method="POST")
+                                select(name="puntuacion")
+                                    option(value="1") ⭐
+                                    option(value="2") ⭐⭐
+                                    option(value="3") ⭐⭐⭐
+                                    option(value="4") ⭐⭐⭐⭐
+                                    option(value="5") ⭐⭐⭐⭐⭐
+                                button(type="submit") Valorar
+                            p Promedio: #{post.Valoracions && post.Valoracions.length ? (post.Valoracions.reduce((a, b) => a + b.puntuacion, 0) / post.Valoracions.length).toFixed(1) : 'Sin valoraciones'} ⭐
+                        a(href=`/publicacion/${post.idPublicacion}`) Comentarios (#{post.Comentarios ? post.Comentarios.length : 0})
+                        if currentUser && currentUser.username === post.Autor.username
+                            a(href=`/publicacion/${post.idPublicacion}/editar`) Editar
         else
             h1 No se encontraron publicaciones
-    
 
     

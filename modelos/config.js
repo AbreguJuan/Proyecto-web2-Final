@@ -15,12 +15,12 @@ const sequelize = new Sequelize({
   password: DB_PASSWORD,
   database: DB_NAME,
   port: DB_PORT,
-  dialectOptions: {
+  /*dialectOptions: {
     ssl: {
       require: true,
       rejectUnauthorized: false  // necesario para Render
     }
-  }
+  }*/
 })
 
 //Testea la coneccion a la base de datos

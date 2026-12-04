@@ -23,20 +23,25 @@ block content
         if !Usuario 
             h1 No se encontro el usuario
     //-Publicaciones del propio perfil
-    div
+    div.grilla
         if Usuario.Publicaciones
             each post in Usuario.Publicaciones 
                 div.publicacion
-                    h2 #{post.titulo} 
-                    h3 #{post.contenido}
                     if post.Imagens
                         each imagen in post.Imagens
-                            img(src=`${imagen.metadata},${imagen.contenido.toString('base64')}` style="width:300px")
-                    div.etiqueta
-                        if post.Etiqueta
-                            each etiqueta in post.Etiqueta
-                                span.etiqueta #{etiqueta.etiqueta}  
-                    //-Autor
-                    a(href=`/usuario/${post.Autor.username}`) Creado por: #{post.Autor.firstName || post.Autor.username}             
-                    //-a Me gusta Publicacion
-                    a(href=`/publicacion/${post.idPublicacion}`) Comentarios (#{post.Comentarios ? post.Comentarios.length : 0})
+                            img(src=`${imagen.metadata},${imagen.contenido.toString('base64')}`)
+                    div.publicacion-body
+                        a(href=`/publicacion/${post.idPublicacion}`)
+                            h2 #{post.titulo}
+                        h3 #{post.contenido}
+                        div.etiquetas
+                            if post.Etiqueta
+                                each etiqueta in post.Etiqueta
+                                    span.etiqueta #{etiqueta.etiqueta}
+                        //-Autor
+                        a(href=`/usuario/${post.Autor.username}`) #{post.Autor.firstName || post.Autor.username}
+                        //-Comentario
+                        a(href=`/publicacion/${post.idPublicacion}`) Comentarios (#{post.Comentarios ? post.Comentarios.length : 0})
+                        //-Si es el Autor del post, puede editar
+                        if currentUser && currentUser.username === post.Autor.username
+                            a(href=`/publicacion/${post.idPublicacion}/editar`) Editar

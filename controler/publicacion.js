@@ -7,7 +7,13 @@ import { MeGusta } from '../modelos/tablas/MeGusta.js'
 import { Valoracion } from '../modelos/tablas/Valoracion.js'
 import { Seguidores } from '../modelos/tablas/Seguidores.js'
 import usuarioRouter from '../routes/usuario.js'
-
+import sequelize from '../modelos/config.js'
+import { Notificaciones } from '../modelos/tablas/Notificaciones.js'
+import { Denuncia } from '../modelos/tablas/Denuncia.js'
+import { ImagenesPublicacion } from '../modelos/tablas/ImagenesPublicacion.js'
+import { PublicacionEtiqueta } from '../modelos/tablas/PublicacionEtiqueta.js'
+import { PublicacionComentario } from '../modelos/tablas/PublicacionComentarios.js'
+import { ColeccionPublicaciones } from '../modelos/tablas/ColeccionPublicaciones.js'
 import { Op } from 'sequelize'
 //Muestra la publicacion seleccionada (findOne)
 export async function mostrarPublicacion(req, res) {
@@ -44,8 +50,8 @@ export async function mostrarPublicacion(req, res) {
         }))
         publicacionJson.MeGustas = meGustas
 
-        console.log('IDPUBLICACION:', publicacionJson.idPublicacion) 
-        
+        console.log('IDPUBLICACION:', publicacionJson.idPublicacion)
+
         res.render('publicacion/mostrarPublicacion', { Publicacion: publicacionJson })
     } catch (error) {
         console.log(error)
@@ -75,7 +81,7 @@ export async function mostrarPublicaciones(req, res) {
             postJson.MeGustas = await MeGusta.findAll({
                 where: { idPublicacion: postJson.idPublicacion }
             })
-            postJson.Valoraciones = await Valoracion.findAll({ 
+            postJson.Valoraciones = await Valoracion.findAll({
                 where: { idPublicacion: postJson.idPublicacion }
             })
             return postJson
@@ -137,7 +143,7 @@ export const postCrearPublicaion = async (req, res) => {
         res.redirect('/publicaciones')
         //Sino entra al catch
     } catch (error) {
-        console.log('ERROR COMPLETO: ',error)
+        console.log('ERROR COMPLETO: ', error)
         res.redirect('/publicacion/crearPublicacion')
     }
 }
@@ -161,15 +167,19 @@ export async function buscarPublicaciones(req, res) {
             },
             order: [['createdAt', 'DESC']]
         })
-        const publicacionesConImagenes = publicaciones.map(post => {
-            const postJson = post.toJSON()
-            postJson.Imagens = postJson.Imagens.map(img => ({
-                ...img,
-                src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
+        const publicacionesConImagenes = publicaciones.length > 0
+            ? await Promise.all(publicaciones.map(async post => {
+                const postJson = post.toJSON()
+                postJson.Imagens = postJson.Imagens.map(img => ({
+                    ...img,
+                    src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
+                }))
+                postJson.Valoracions = await Valoracion.findAll({
+                    where: { idPublicacion: postJson.idPublicacion }
+                })
+                return postJson
             }))
-            return postJson
-        })
-        console.log('KEYS POST:', Object.keys(publicacionesConImagenes[0]))
+            : []
         res.render('publicacion/publicaciones', { Publicacion: publicacionesConImagenes })
     } catch (error) {
         console.log(error)
@@ -252,5 +262,96 @@ export async function postValoracion(req, res) {
     } catch (error) {
         console.log(error)
         res.redirect(`/publicacion/${idPublicacion}`)
+    }
+}
+// Muestra el formulario de edición (UPDATE)
+export async function getEditarPublicacion(req, res) {
+    try {
+        const idPublicacion = req.params.id
+        const publicacion = await Publicacion.findByPk(idPublicacion)
+
+        if (!publicacion) return res.redirect('/publicaciones')
+
+        // Solo el autor puede editar
+        if (publicacion.idUsuario !== req.session.Usuario.id) {
+            return res.redirect(`/publicacion/${idPublicacion}`)
+        }
+
+        res.render('publicacion/editarPublicacion', { Publicacion: publicacion.toJSON() })
+    } catch (error) {
+        console.log(error)
+    }
+}
+// Procesa el formulario de edición (UPDATE)
+export async function putEditarPublicacion(req, res) {
+    try {
+        const idPublicacion = req.params.id
+        const { titulo, contenido } = req.body
+
+        const publicacion = await Publicacion.findByPk(idPublicacion)
+
+        if (!publicacion) return res.redirect('/publicaciones')
+
+        // Solo el autor puede editar
+        if (publicacion.idUsuario !== req.session.Usuario.id) {
+            return res.redirect(`/publicacion/${idPublicacion}`)
+        }
+
+        await publicacion.update({ titulo, contenido })
+
+        res.redirect(`/publicacion/${idPublicacion}`)
+    } catch (error) {
+        console.log(error)
+        res.redirect(`/publicacion/${idPublicacion}`)
+    }
+}
+// Borra una publicación de verdad y todo lo que depende de ella (solo el autor puede)
+export async function deletePublicacion(req, res) {
+    const idPublicacion = req.params.id
+    const idUsuario = req.session.Usuario.id
+    // La transacción hace que se borre todo o nada: si algo falla, se deshace
+    const t = await sequelize.transaction()
+
+    try {
+        const publicacion = await Publicacion.findByPk(idPublicacion, {
+            include: [{ model: Imagen }, { model: Comentario }],
+            transaction: t
+        })
+
+        // Si no existe o el usuario no es el autor, no borra nada
+        if (!publicacion || publicacion.idUsuario !== idUsuario) {
+            await t.rollback()
+            return res.redirect('/publicaciones')
+        }
+
+        // Guardo los ids ahora, porque después de borrar las relaciones ya no los puedo consultar
+        const idsImagenes = publicacion.Imagens.map(img => img.idImagen)
+        const idsComentarios = publicacion.Comentarios.map(com => com.idComentario)
+
+        // 1. Registros que apuntan a la publicación o a sus comentarios
+        await Notificaciones.destroy({ where: { [Op.or]: [{ idPublicacion }, { idComentario: idsComentarios }] }, transaction: t })
+        await Denuncia.destroy({ where: { [Op.or]: [{ idPublicacion }, { idComentario: idsComentarios }] }, transaction: t })
+        await Valoracion.destroy({ where: { idPublicacion }, transaction: t })
+        await MeGusta.destroy({ where: { idPublicacion }, transaction: t })
+
+        // 2. Tablas intermedias (las etiquetas no se borran, las comparten otros posts)
+        await ImagenesPublicacion.destroy({ where: { idPublicacion }, transaction: t })
+        await PublicacionEtiqueta.destroy({ where: { idPublicacion }, transaction: t })
+        await PublicacionComentario.destroy({ where: { idPublicacion }, transaction: t })
+        await ColeccionPublicaciones.destroy({ where: { idPublicacion }, transaction: t })
+
+        // 3. Comentarios e imágenes del post
+        await Comentario.destroy({ where: { idComentario: idsComentarios }, transaction: t })
+        await Imagen.destroy({ where: { idImagen: idsImagenes }, transaction: t })
+
+        // 4. Por último, la publicación
+        await publicacion.destroy({ transaction: t })
+
+        await t.commit()
+        res.redirect('/publicaciones')
+    } catch (error) {
+        await t.rollback()
+        console.log(error)
+        res.redirect('/publicaciones')
     }
 }
