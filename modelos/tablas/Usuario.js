@@ -37,7 +37,7 @@ Usuario.init(
             type: DataTypes.STRING(100),
             allowNull: false,
             unique: {
-                name: 'unique_email' 
+                name: 'unique_email'
             }
         },
         birthDate: {
@@ -48,6 +48,9 @@ Usuario.init(
         },
         avatar: {
             type: DataTypes.BLOB
+        },
+        avatarTipo: {
+            type: DataTypes.STRING(50)
         }
     }, {
     sequelize, //necesario para la coneccion a la base de datos

@@ -403,6 +403,26 @@ a[href*="crearPublicacion"]:hover {
     margin: 0;
 }
 
+/* ===== AVATAR ===== */
+input[type="date"] {
+    width: 100%;
+    padding: 10px 14px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+}
+
+/* Avatar redondo en el perfil */
+.avatar {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 10px;
+}
+
 /* ===== SEGUIDORES ===== */
 .seguidores div {
     background-color: var(--surface);

@@ -8,6 +8,12 @@ block content
         //-Nombre del usuario
         if currentUser && currentUser.username === Usuario.username
             h1 Bienvenido #{Usuario.firstName || Usuario.username}
+            //-Avatar del usuario
+            if Usuario.avatarSrc
+                img.avatar(src=Usuario.avatarSrc, alt="Avatar")
+            //-Botón editar (solo en el propio perfil)
+            if currentUser && currentUser.username === Usuario.username
+                a(href=`/usuario/${Usuario.username}/editar`) Editar perfil
         else 
             h1 Perfil de #{Usuario.firstName || Usuario.username}
         p Cuenta creada desde el #{new Date(Usuario.createdAt).toLocaleDateString('es-AR')}

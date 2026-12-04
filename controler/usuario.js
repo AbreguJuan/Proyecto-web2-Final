@@ -46,6 +46,12 @@ export async function perfilUsuario(req, res) {
         }
 
         const usuarioJson = usuario.toJSON()
+        // Avatar listo para mostrar y sin la contraseña encriptada
+        if (usuarioJson.avatar) {
+            usuarioJson.avatarSrc = `${usuarioJson.avatarTipo},${Buffer.from(usuarioJson.avatar).toString('base64')}`
+        }
+        delete usuarioJson.password
+
         const esSeguido = await Seguidores.findOne({
             where: {
                 idUsuario: res.locals.currentUser.id,
@@ -141,5 +147,97 @@ export async function mostrarSiguiendo(req, res) {
         res.render('usuario/siguiendo', { Usuario: usuario.toJSON() })
     } catch (error) {
         console.log(error)
+    }
+}
+
+// Prepara el usuario para la vista: saca la contraseña y arma el src del avatar
+function usuarioParaVista(usuario) {
+    const json = usuario.toJSON()
+    delete json.password
+    if (json.avatar) {
+        json.avatarSrc = `${json.avatarTipo},${Buffer.from(json.avatar).toString('base64')}`
+    }
+    return json
+}
+
+// Muestra el formulario de edición (solo el dueño del perfil)
+export async function getEditarUsuario(req, res) {
+    try {
+        // Solo se puede editar el propio perfil
+        if (req.params.username !== res.locals.currentUser.username) {
+            return res.redirect(`/usuario/${res.locals.currentUser.username}`)
+        }
+
+        const usuario = await Usuario.findByPk(res.locals.currentUser.id)
+        if (!usuario) return res.redirect('/ingresar')
+
+        res.render('usuario/editarUsuario', { Usuario: usuarioParaVista(usuario) })
+    } catch (error) {
+        console.log(error)
+        res.redirect('/publicaciones')
+    }
+}
+
+// Procesa el formulario: datos personales, avatar y (opcional) cambio de contraseña
+export async function postEditarUsuario(req, res) {
+    const username = res.locals.currentUser.username
+
+    try {
+        // Solo se puede editar el propio perfil
+        if (req.params.username !== username) {
+            return res.redirect(`/usuario/${username}`)
+        }
+
+        const usuario = await Usuario.findByPk(res.locals.currentUser.id)
+        const { firstName, lastName, birthDate, phone, avatarBase64 } = req.body
+        // Se les hace trim igual que en login y registro, si no la contraseña no coincidiría
+        const passwordActual = (req.body.passwordActual || '').trim()
+        const passwordNueva = (req.body.passwordNueva || '').trim()
+        const confirmarPassword = (req.body.confirmarPassword || '').trim()
+
+        // Vuelve a mostrar el formulario con un mensaje, conservando lo que se escribió
+        const mostrarError = (texto) => res.status(400).render('usuario/editarUsuario', {
+            alert: { status: 'error', text: texto },
+            Usuario: { ...usuarioParaVista(usuario), firstName, lastName, birthDate, phone }
+        })
+
+        // Datos personales (un campo vacío se guarda como null)
+        const datos = {
+            firstName: (firstName || '').trim() || null,
+            lastName: (lastName || '').trim() || null,
+            birthDate: birthDate || null, // Postgres no acepta '' en una fecha
+            phone: (phone || '').trim() || null
+        }
+
+        // Avatar: solo se cambia si se eligió una imagen nueva
+        if (avatarBase64) {
+            if (!avatarBase64.startsWith('data:image/')) {
+                return mostrarError('El avatar tiene que ser una imagen')
+            }
+            const [tipo, imagen] = avatarBase64.split(',')
+            datos.avatar = Buffer.from(imagen, 'base64')
+            datos.avatarTipo = tipo
+        }
+
+        // Contraseña: solo se cambia si se escribió una nueva
+        if (passwordNueva) {
+            // Pide la actual para que una sesión ajena no pueda cambiarla
+            if (!passwordActual || !(await usuario.validatePassword(passwordActual))) {
+                return mostrarError('La contraseña actual es incorrecta')
+            }
+            if (passwordNueva.length < 6) {
+                return mostrarError('La contraseña nueva debe tener al menos 6 caracteres')
+            }
+            if (passwordNueva !== confirmarPassword) {
+                return mostrarError('Las contraseñas nuevas no coinciden')
+            }
+            datos.password = passwordNueva // el hook beforeSave la encripta
+        }
+
+        await usuario.update(datos)
+        res.redirect(`/usuario/${username}`)
+    } catch (error) {
+        console.log(error)
+        res.redirect(`/usuario/${username}`)
     }
 }

@@ -1,0 +1,41 @@
+extends ../layout.pug
+
+block content
+    include ../alertas.pug
+    +alert(alert)
+    h1 Editar perfil
+    form(action=`/usuario/${Usuario.username}/editar` method="POST")
+        //-Avatar: la imagen elegida se guarda en el input oculto como base64
+        div
+            label Avatar:
+            img#avatarPreview(src=Usuario.avatarSrc, alt="Avatar", style="width:100px;height:100px;object-fit:cover;" + (Usuario.avatarSrc ? "" : "display:none;"))
+            input(type="file", id="avatar", accept="image/*")
+            input(type="hidden", id="avatarBase64", name="avatarBase64")
+        //-Datos personales
+        div
+            label Nombre:
+            input(type="text", name="firstName", value=Usuario.firstName || '')
+        div
+            label Apellido:
+            input(type="text", name="lastName", value=Usuario.lastName || '')
+        div
+            label Fecha de nacimiento:
+            input(type="date", name="birthDate", value=Usuario.birthDate || '')
+        div
+            label Teléfono:
+            input(type="text", name="phone", value=Usuario.phone || '')
+        //-Cambio de contraseña (opcional)
+        h3 Cambiar contraseña (dejalo vacío si no querés cambiarla)
+        div
+            label Contraseña actual:
+            input(type="password", name="passwordActual")
+        div
+            label Contraseña nueva:
+            input(type="password", name="passwordNueva")
+        div
+            label Confirmar contraseña nueva:
+            input(type="password", name="confirmarPassword")
+        button(type="submit") Guardar cambios
+    a(href=`/usuario/${Usuario.username}`) Cancelar
+
+    script(src="/scriptAvatar.js")
