@@ -1,0 +1,11 @@
+extends ../layout.pug
+
+block content
+    h1 Etiquetas
+    div.etiquetas
+        if Etiquetas && Etiquetas.length > 0
+            each e in Etiquetas
+                //-Al hacer clic busca publicaciones con esa etiqueta
+                a.etiqueta(href=`/publicaciones/etiqueta/${encodeURIComponent(e.etiqueta)}`) #{e.etiqueta} (#{e.cantidad})
+        else
+            p Todavía no hay etiquetas

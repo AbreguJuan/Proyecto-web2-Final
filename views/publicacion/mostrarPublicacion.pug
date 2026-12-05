@@ -10,7 +10,8 @@ block content
         div.publicacion-individual
             if Publicacion.Imagens
                 each imagen in Publicacion.Imagens
-                    img(src=imagen.src)
+                    a(href=`/imagen/${imagen.idImagen}`)
+                        img(src=imagen.src)
             div.publicacion-individual-body
                 h2 #{Publicacion.titulo}
                 h3 #{Publicacion.contenido}

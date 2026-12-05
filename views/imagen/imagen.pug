@@ -1,0 +1,7 @@
+extends ../layout.pug
+
+block content
+    h1 #{Imagen.titulo}
+    img(src=Imagen.src, alt=Imagen.titulo, style="max-width:100%")
+    p
+        a(href="javascript:history.back()") Volver

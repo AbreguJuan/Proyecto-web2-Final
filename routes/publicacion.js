@@ -9,7 +9,9 @@ import {
     postValoracion,
     getEditarPublicacion,
     putEditarPublicacion,
-    deletePublicacion
+    deletePublicacion,
+    listarEtiquetas,
+    publicacionesPorEtiqueta
 } from "../controler/publicacion.js"
 import { 
     postPublicarComentario,
@@ -49,5 +51,9 @@ publicacionRouter.post('/publicacion/:id/comentario/:idComentario/editar', authM
 publicacionRouter.post('/publicacion/:id/comentario/:idComentario/borrar', authMiddleware, borrarComentario)
 // Comentarios: abrir/cerrar
 publicacionRouter.post('/publicacion/:id/comentarios/toggle', authMiddleware, toggleComentarios)
+// Lista de todas las etiquetas
+publicacionRouter.get('/etiquetas', authMiddleware, listarEtiquetas)
+// Publicaciones de una etiqueta exacta
+publicacionRouter.get('/publicaciones/etiqueta/:nombre', authMiddleware, publicacionesPorEtiqueta)
 
 export default publicacionRouter

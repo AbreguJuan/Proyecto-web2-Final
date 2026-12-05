@@ -117,7 +117,7 @@ export const postCrearPublicaion = async (req, res) => {
                 const imgBuffer = Buffer.from(arregloBase64[1], 'base64')
                 const ImagenCreada = await Imagen.create({
                     contenido: imgBuffer,
-                    titulo: req.body.imgs[0].name,
+                    titulo: img.name, // el nombre de cada imagen, no el de la primera
                     metadata: arregloBase64[0]
                 })
                 //Llena la tabla relacion de imagenesPublicacion
@@ -153,7 +153,7 @@ export async function buscarPublicaciones(req, res) {
     try {
         // Descarta los posts cuyo autor fue borrado
         const visibles = publicaciones.filter(post => post.Autor)
-        
+
         const publicaciones = await Publicacion.findAll({
             include: [
                 { model: Usuario, as: 'Autor', required: false },
@@ -186,7 +186,7 @@ export async function buscarPublicaciones(req, res) {
         res.render('publicacion/publicaciones', { Publicacion: publicacionesConImagenes })
     } catch (error) {
         console.log(error)
-        res.redirect('/publicacion')
+        res.redirect('/publicaciones')
     }
 }
 //Dar Me Gusta a una publicacion
@@ -354,6 +354,77 @@ export async function deletePublicacion(req, res) {
         res.redirect('/publicaciones')
     } catch (error) {
         await t.rollback()
+        console.log(error)
+        res.redirect('/publicaciones')
+    }
+}
+
+// Lista todas las etiquetas con la cantidad de publicaciones que usan cada una
+export async function listarEtiquetas(req, res) {
+    try {
+        const etiquetas = await Etiqueta.findAll({
+            // Solo trae los ids de las publicaciones, para poder contarlas
+            include: [{ model: Publicacion, attributes: ['idPublicacion'], through: { attributes: [] } }],
+            order: [['etiqueta', 'ASC']]
+        })
+
+        const lista = etiquetas
+            .map(e => {
+                const json = e.toJSON()
+                return { etiqueta: json.etiqueta, cantidad: json.Publicacions.length }
+            })
+            // Las etiquetas de posts borrados quedan en la tabla, acá se ocultan
+            .filter(e => e.cantidad > 0)
+
+        res.render('publicacion/etiquetas', { Etiquetas: lista })
+    } catch (error) {
+        console.log(error)
+        res.redirect('/publicaciones')
+    }
+}
+
+// Muestra solo las publicaciones que tienen exactamente la etiqueta elegida
+export async function publicacionesPorEtiqueta(req, res) {
+    try {
+        const nombre = req.params.nombre.toLowerCase()
+
+        // Paso 1: busca los ids de las publicaciones que tienen esa etiqueta
+        const conEtiqueta = await Publicacion.findAll({
+            attributes: ['idPublicacion'],
+            include: [{ model: Etiqueta, where: { etiqueta: nombre }, attributes: [], through: { attributes: [] } }]
+        })
+        const ids = conEtiqueta.map(p => p.idPublicacion)
+
+        // Si ninguna publicación tiene la etiqueta, muestra el mensaje de "no se encontraron"
+        if (ids.length === 0) {
+            return res.render('publicacion/publicaciones', { Publicacion: [] })
+        }
+
+        // Paso 2: trae esas publicaciones completas (así muestran todas sus etiquetas, no solo la elegida)
+        const publicaciones = await Publicacion.findAll({
+            where: { idPublicacion: ids },
+            include: [
+                { model: Usuario, as: 'Autor', required: true }, // oculta posts de usuarios borrados
+                { model: Imagen },
+                { model: Etiqueta },
+                { model: Comentario },
+                { model: Valoracion }
+            ],
+            order: [['createdAt', 'DESC']]
+        })
+
+        // Convierte las imágenes guardadas en binario a base64 para mostrarlas
+        const lista = publicaciones.map(post => {
+            const postJson = post.toJSON()
+            postJson.Imagens = postJson.Imagens.map(img => ({
+                ...img,
+                src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
+            }))
+            return postJson
+        })
+
+        res.render('publicacion/publicaciones', { Publicacion: lista })
+    } catch (error) {
         console.log(error)
         res.redirect('/publicaciones')
     }

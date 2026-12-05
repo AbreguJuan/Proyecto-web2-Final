@@ -35,7 +35,8 @@ block content
                 div.publicacion
                     if post.Imagens
                         each imagen in post.Imagens
-                            img(src=`${imagen.metadata},${imagen.contenido.toString('base64')}`)
+                            a(href=`/imagen/${imagen.idImagen}`)
+                                img(src=`${imagen.metadata},${imagen.contenido.toString('base64')}`)
                     div.publicacion-body
                         a(href=`/publicacion/${post.idPublicacion}`)
                             h2 #{post.titulo}

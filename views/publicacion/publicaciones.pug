@@ -18,7 +18,8 @@ block content
                 div.publicacion
                     if post.Imagens
                         each imagen in post.Imagens
-                            img(src=imagen.src)
+                            a(href=`/imagen/${imagen.idImagen}`)
+                                img(src=imagen.src)
                     div.publicacion-body
                         a(href=`/publicacion/${post.idPublicacion}`)
                             h2 #{post.titulo}
