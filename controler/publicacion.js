@@ -147,13 +147,10 @@ export const postCrearPublicaion = async (req, res) => {
         res.redirect('/publicacion/crearPublicacion')
     }
 }
-//Busca Publicaciones por etiqueta o Usuario (findAll)
+// Busca publicaciones por etiqueta o por nombre de usuario
 export async function buscarPublicaciones(req, res) {
     const { buscar } = req.query
     try {
-        // Descarta los posts cuyo autor fue borrado
-        const visibles = publicaciones.filter(post => post.Autor)
-
         const publicaciones = await Publicacion.findAll({
             include: [
                 { model: Usuario, as: 'Autor', required: false },
@@ -170,19 +167,20 @@ export async function buscarPublicaciones(req, res) {
             },
             order: [['createdAt', 'DESC']]
         })
-        const publicacionesConImagenes = publicaciones.length > 0
-            ? await Promise.all(publicaciones.map(async post => {
-                const postJson = post.toJSON()
-                postJson.Imagens = postJson.Imagens.map(img => ({
-                    ...img,
-                    src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
-                }))
-                postJson.Valoracions = await Valoracion.findAll({
-                    where: { idPublicacion: postJson.idPublicacion }
-                })
-                return postJson
+
+        // Descarta los posts cuyo autor fue borrado (va DESPUÉS del findAll)
+        const visibles = publicaciones.filter(post => post.Autor)
+
+        // Convierte las imágenes a base64 (ahora recorre visibles, no publicaciones)
+        const publicacionesConImagenes = visibles.map(post => {
+            const postJson = post.toJSON()
+            postJson.Imagens = postJson.Imagens.map(img => ({
+                ...img,
+                src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
             }))
-            : []
+            return postJson
+        })
+
         res.render('publicacion/publicaciones', { Publicacion: publicacionesConImagenes })
     } catch (error) {
         console.log(error)
