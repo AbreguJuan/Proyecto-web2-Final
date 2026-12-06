@@ -18,7 +18,8 @@ block content
                 div.publicacion
                     if post.Imagens
                         each imagen in post.Imagens
-                            a(href=`/imagen/${imagen.idImagen}`)
+                            //-Desde el listado, la imagen lleva primero al post
+                            a(href=`/publicacion/${post.idPublicacion}`)
                                 img(src=imagen.src)
                     div.publicacion-body
                         a(href=`/publicacion/${post.idPublicacion}`)

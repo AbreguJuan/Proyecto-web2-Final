@@ -2,6 +2,24 @@ extends ../layout.pug
 
 block content
     h1 #{Imagen.titulo}
-    img(src=Imagen.src, alt=Imagen.titulo, style="max-width:100%")
+    //-Con copyright se bloquean el clic derecho y el arrastre de la imagen
+    img(src=Imagen.src, alt=Imagen.titulo, style="max-width:100%", oncontextmenu=(Imagen.copyright ? "return false" : false), draggable=(Imagen.copyright ? "false" : "true"))
+
+    //-Autor de la imagen
+    div.autor-imagen
+        a(href=`/usuario/${Autor.username}`)
+            if Autor.avatarSrc
+                img.avatar(src=Autor.avatarSrc, alt="Avatar", style="width:40px;height:40px;margin:0 10px 0 0;vertical-align:middle")
+            | #{Autor.firstName || Autor.username}
+
+    //-Descarga: libre, salvo que tenga copyright
+    if !Imagen.copyright
+        a(href=`/imagen/${Imagen.idImagen}/descargar`) Descargar
+    else if EsAutor
+        p © Imagen protegida. Sos el autor.
+        a(href=`/imagen/${Imagen.idImagen}/descargar`) Descargar original
+    else
+        p © Imagen protegida por #{Autor.firstName || Autor.username}. Para adquirir los derechos, contactá al autor.
+
     p
-        a(href="javascript:history.back()") Volver
+        a(href=`/publicacion/${idPublicacion}`) Volver a la publicación

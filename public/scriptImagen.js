@@ -16,6 +16,8 @@ form.addEventListener('submit', (e) => {
         //Agregue esto para enviar tambien los otros datos y no solo la imagen
         titulo: document.getElementById('titulo').value,
         contenido: document.getElementById('contenido').value,
+        marcaAgua: document.getElementById('marcaAgua').checked,
+        copyright: document.getElementById('copyright').checked,
         etiqueta: document.getElementById('etiqueta').value
     }
     fetch(form.action, {

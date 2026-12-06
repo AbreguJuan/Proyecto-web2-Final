@@ -15,6 +15,7 @@ import { PublicacionEtiqueta } from '../modelos/tablas/PublicacionEtiqueta.js'
 import { PublicacionComentario } from '../modelos/tablas/PublicacionComentarios.js'
 import { ColeccionPublicaciones } from '../modelos/tablas/ColeccionPublicaciones.js'
 import { Op } from 'sequelize'
+import { aplicarMarcaDeAgua } from '../utils/marcaAgua.js'
 //Muestra la publicacion seleccionada (findOne)
 export async function mostrarPublicacion(req, res) {
     try {
@@ -24,7 +25,7 @@ export async function mostrarPublicacion(req, res) {
             where: { idPublicacion },
             include: [
                 { model: Usuario, as: 'Autor', required: true }, // si el autor está borrado, el post no aparece
-                { model: Imagen },
+                { model: Imagen, attributes: { exclude: ['original'] } },
                 { model: Etiqueta },
                 {
                     model: Comentario,
@@ -50,8 +51,6 @@ export async function mostrarPublicacion(req, res) {
         }))
         publicacionJson.MeGustas = meGustas
 
-        console.log('IDPUBLICACION:', publicacionJson.idPublicacion)
-
         res.render('publicacion/mostrarPublicacion', { Publicacion: publicacionJson })
     } catch (error) {
         console.log(error)
@@ -63,7 +62,7 @@ export async function mostrarPublicaciones(req, res) {
         const publicaciones = await Publicacion.findAll({
             include: [
                 { model: Usuario, as: 'Autor', required: true }, // si el autor está borrado, el post no aparece
-                { model: Imagen },
+                { model: Imagen, attributes: { exclude: ['original'] } },
                 { model: Etiqueta },
                 { model: Comentario },
                 { model: Valoracion }
@@ -96,54 +95,62 @@ export async function mostrarPublicaciones(req, res) {
 export async function getCrearPublicacion(req, res) {
     res.render('publicacion/crearPublicacion')
 }
-//Crea una nueva publicacion (POST)
-export const postCrearPublicaion = async (req, res) => {
-    const { titulo, contenido, img, etiqueta } = req.body;
-    //Datos para obtener al usuario y mandarlo al pug
+// Crea una publicación con sus imágenes (con marca de agua si el autor lo pide) y etiquetas
+export const postCrearPublicacion = async (req, res) => {
+    const { titulo, contenido, etiqueta, marcaAgua, copyright } = req.body
     const idUsuario = req.session.Usuario.id
+    const imagenes = req.body.imgs || []
+    // Tipos de imagen sobre los que se puede grabar la marca de agua
+    const TIPOS_VALIDOS = ['data:image/png;base64', 'data:image/jpeg;base64', 'data:image/webp;base64']
+    // El copyright obliga a la marca de agua: sin ella, la imagen visible sería la original
+    const protegida = Boolean(marcaAgua || copyright)
+
     try {
-        //PUBLICACION
-        const post = await Publicacion.create({
-            titulo,
-            contenido,
-            idUsuario
-        })
-        //IMAGEN
-        if (req.body.imgs) {
-            const imagenes = req.body.imgs
-            for (const img of imagenes) {
-                const textBase64 = img.src
-                const arregloBase64 = textBase64.split(',')
-                const imgBuffer = Buffer.from(arregloBase64[1], 'base64')
-                const ImagenCreada = await Imagen.create({
-                    contenido: imgBuffer,
-                    titulo: img.name, // el nombre de cada imagen, no el de la primera
-                    metadata: arregloBase64[0]
-                })
-                //Llena la tabla relacion de imagenesPublicacion
-                await post.addImagen(ImagenCreada)
-            }
+        // Si pidió protección, todas las imágenes tienen que ser de un tipo soportado
+        if (protegida && imagenes.some(img => !TIPOS_VALIDOS.includes(img.src.split(',')[0]))) {
+            return res.redirect('/publicacion/crearPublicacion')
         }
+
+        // PUBLICACION
+        const post = await Publicacion.create({ titulo, contenido, idUsuario })
+
+        // IMAGENES
+        for (const img of imagenes) {
+            const [tipo, base64] = img.src.split(',')
+            const original = Buffer.from(base64, 'base64')
+            // Con protección, lo que se muestra es la imagen con la marca grabada
+            const visible = protegida
+                ? await aplicarMarcaDeAgua(original, `© ${res.locals.currentUser.username}`)
+                : original
+
+            const imagenCreada = await Imagen.create({
+                contenido: visible,
+                original: protegida ? original : null, // la original solo se guarda si hay marca
+                titulo: img.name,
+                metadata: tipo,
+                watermark: protegida,
+                copyright: Boolean(copyright)
+            })
+            // Llena la tabla relación ImagenesPublicacion
+            await post.addImagen(imagenCreada)
+        }
+
         // ETIQUETAS
         if (etiqueta) {
-            // Separar por coma o espacio
-            const nombresEtiquetas = etiqueta
-                .split(/[\s,]+/)        // separa por espacio o coma
-                .filter(e => e !== '')  // elimina strings vacíos
-
-            for (const nombre of nombresEtiquetas) {
-                // Si existe la usa, si no la crea
+            // Separa por coma o espacio y elimina los vacíos
+            const nombres = etiqueta.split(/[\s,]+/).filter(e => e !== '')
+            for (const nombre of nombres) {
+                // Si la etiqueta existe la usa, si no la crea
                 const [etiquetaEncontrada] = await Etiqueta.findOrCreate({
                     where: { etiqueta: nombre.toLowerCase() }
                 })
                 await post.addEtiqueta(etiquetaEncontrada)
             }
         }
-        //Si todo anda bien, me redirige al menu
+
         res.redirect('/publicaciones')
-        //Sino entra al catch
     } catch (error) {
-        console.log('ERROR COMPLETO: ', error)
+        console.log(error)
         res.redirect('/publicacion/crearPublicacion')
     }
 }
@@ -154,7 +161,7 @@ export async function buscarPublicaciones(req, res) {
         const publicaciones = await Publicacion.findAll({
             include: [
                 { model: Usuario, as: 'Autor', required: false },
-                { model: Imagen },
+                { model: Imagen, attributes: { exclude: ['original'] } },
                 { model: Etiqueta, required: false },
                 { model: Comentario },
                 { model: Valoracion }
@@ -187,45 +194,7 @@ export async function buscarPublicaciones(req, res) {
         res.redirect('/publicaciones')
     }
 }
-//Dar Me Gusta a una publicacion
-export async function postMeGusta(req, res) {
-    console.log('entró a postMeGusta, id:', req.params.id)
-    console.log('session:', req.session.Usuario)
-    const idPublicacion = req.params.id
-    const idUsuario = req.session.Usuario.id
-
-    try {
-        const publicacion = await Publicacion.findByPk(idPublicacion)
-
-        if (!publicacion) {
-            return res.redirect('/publicacion')
-        }
-
-        // No puede darse me gusta a su propia publicacion
-        if (publicacion.idUsuario === idUsuario) {
-            return res.redirect(`/publicacion/${idPublicacion}`)
-        }
-
-        // Verificar si ya le dio me gusta
-        const meGustaExistente = await MeGusta.findOne({
-            where: { idPublicacion, idUsuario }
-        })
-
-        if (meGustaExistente) {
-            // Si ya existe lo elimina
-            await meGustaExistente.destroy()
-        } else {
-            // Si no existe lo crea
-            await MeGusta.create({ idPublicacion, idUsuario })
-        }
-
-        res.redirect(`/publicacion/${idPublicacion}`)
-    } catch (error) {
-        console.log(error)
-        res.redirect(`/publicacion/${idPublicacion}`)
-    }
-}
-//Dejar una valorizacion a la publicacion de 1 a 5 estrellas
+//Dejar una valorizacion a la publicacion de 1 a 5 estrellas (MeGusta)
 export async function postValoracion(req, res) {
     console.log('PARAMS:', req.params)
     console.log('ID:', req.params.id)
@@ -403,7 +372,7 @@ export async function publicacionesPorEtiqueta(req, res) {
             where: { idPublicacion: ids },
             include: [
                 { model: Usuario, as: 'Autor', required: true }, // oculta posts de usuarios borrados
-                { model: Imagen },
+                { model: Imagen, attributes: { exclude: ['original'] } },
                 { model: Etiqueta },
                 { model: Comentario },
                 { model: Valoracion }

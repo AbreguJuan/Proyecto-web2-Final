@@ -18,6 +18,16 @@ block content
                 //textarea(name="imagenBase64" id="imagenBase64" hidden)
             div 
                 ul#errores
+        //-Protección de las imágenes (opcional)
+        div
+            label
+                input(type="checkbox", id="marcaAgua")
+                |  Agregar marca de agua con mi nombre
+        div
+            label
+                input(type="checkbox", id="copyright")
+                |  Proteger con copyright (incluye marca de agua)
+        p Marca de agua y copyright: solo imágenes PNG, JPG o WEBP
         //Div. de Etiquetas
         div 
             label Etiquetas: 

@@ -33,7 +33,7 @@ export async function perfilUsuario(req, res) {
                     model: Publicacion,
                     as: 'Publicaciones',
                     include: [
-                        { model: Imagen },
+                        { model: Imagen, attributes: { exclude: ['original'] } },
                         { model: Etiqueta },
                         { model: Comentario }
                     ]

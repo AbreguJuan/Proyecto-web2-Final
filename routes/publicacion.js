@@ -2,10 +2,9 @@ import { Router } from "express"
 import { 
     mostrarPublicaciones, 
     getCrearPublicacion,
-    postCrearPublicaion,
+    postCrearPublicacion,
     mostrarPublicacion,
     buscarPublicaciones,
-    postMeGusta,
     postValoracion,
     getEditarPublicacion,
     putEditarPublicacion,
@@ -30,13 +29,11 @@ publicacionRouter.get('/publicaciones/buscar', authMiddleware, buscarPublicacion
 
 publicacionRouter.get('/publicacion/crearPublicacion', authMiddleware, getCrearPublicacion)
 
-publicacionRouter.post('/publicacion/crearPublicacion', authMiddleware, postCrearPublicaion)
+publicacionRouter.post('/publicacion/crearPublicacion', authMiddleware, postCrearPublicacion)
 
 publicacionRouter.get('/publicacion/:id', authMiddleware, mostrarPublicacion)
 
 publicacionRouter.post('/publicacion/:id/comentario', authMiddleware, postPublicarComentario)
-
-publicacionRouter.post('/publicacion/:id/megusta', authMiddleware, postMeGusta)
 
 publicacionRouter.post('/publicacion/:id/valoracion', authMiddleware, postValoracion)
 
