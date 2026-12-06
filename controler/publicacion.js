@@ -16,6 +16,8 @@ import { PublicacionComentario } from '../modelos/tablas/PublicacionComentarios.
 import { ColeccionPublicaciones } from '../modelos/tablas/ColeccionPublicaciones.js'
 import { Op } from 'sequelize'
 import { aplicarMarcaDeAgua } from '../utils/marcaAgua.js'
+import { Mensajes } from '../modelos/tablas/Mensajes.js'
+
 //Muestra la publicacion seleccionada (findOne)
 export async function mostrarPublicacion(req, res) {
     try {
@@ -49,7 +51,27 @@ export async function mostrarPublicacion(req, res) {
             ...img,
             src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
         }))
+
+        // Solicitudes de derechos que hizo el usuario sobre las imágenes de este post
+        const solicitudes = publicacionJson.Imagens.length
+            ? await Mensajes.findAll({
+                where: {
+                    tipo: 'solicitud',
+                    idUsuarioEmisor: res.locals.currentUser.id,
+                    idImagen: publicacionJson.Imagens.map(img => img.idImagen),
+                    estado: { [Op.in]: ['pendiente', 'cedida'] }
+                },
+                attributes: ['idImagen', 'estado']
+            })
+            : []
+        // Cada imagen guarda el estado de su solicitud (undefined si no hay ninguna)
+        publicacionJson.Imagens = publicacionJson.Imagens.map(img => ({
+            ...img,
+            solicitud: (solicitudes.find(s => s.idImagen === img.idImagen) || {}).estado
+        }))
+
         publicacionJson.MeGustas = meGustas
+
 
         res.render('publicacion/mostrarPublicacion', { Publicacion: publicacionJson })
     } catch (error) {

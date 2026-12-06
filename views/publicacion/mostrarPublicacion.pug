@@ -13,9 +13,18 @@ block content
                     div
                         a(href=`/imagen/${imagen.idImagen}`)
                             img(src=imagen.src, class=(imagen.copyright ? 'protegida' : ''))
-                        //-El aviso solo aparece si la imagen tiene copyright
                         if imagen.copyright
                             p.aviso-copyright © Esta imagen tiene copyright de #{Publicacion.Autor.firstName || Publicacion.Autor.username}
+                        //-Pedir derechos: solo imágenes protegidas y usuarios que no son el autor
+                        if currentUser && currentUser.username !== Publicacion.Autor.username && (imagen.copyright || imagen.watermark)
+                            if imagen.solicitud === 'cedida'
+                                p.aviso-copyright El autor te cedió los derechos de esta imagen
+                            else if imagen.solicitud === 'pendiente'
+                                p.aviso-copyright Solicitud de derechos pendiente
+                                a(href=`/mensajes/${Publicacion.Autor.username}`) Ver chat
+                            else
+                                form.pedir-derechos(action=`/imagen/${imagen.idImagen}/pedir-derechos` method="POST")
+                                    button(type="submit") Pedir derechos de autor
             div.publicacion-individual-body
                 h2 #{Publicacion.titulo}
                 h3 #{Publicacion.contenido}

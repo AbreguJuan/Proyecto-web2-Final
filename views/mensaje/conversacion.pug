@@ -5,25 +5,59 @@ block content
     div.chat
         if Mensajes && Mensajes.length > 0
             each m in Mensajes
-                //-Los mensajes míos van a la derecha, los de la otra persona a la izquierda
+                //-Mis mensajes van a la derecha, los de la otra persona a la izquierda
                 - const mio = m.idUsuarioEmisor === currentUser.id
-                div.mensaje(class=(mio ? 'mio' : 'ajeno'))
-                    p #{m.chat}
-                    //-Adjunto: imagen original enviada por su autor
-                    if m.Imagen
-                        a(href=`/mensajes/${m.idMensaje}/original`) 📎 Descargar original: #{m.Imagen.titulo}
-                    small #{new Date(m.createdAt).toLocaleString('es-AR')}
-                        if m.editado
-                            |  (editado)
-                    //-Editar y borrar: solo mis mensajes
-                    if mio
-                        details
-                            summary Editar
-                            form(action=`/mensajes/${Otro.username}/${m.idMensaje}/editar` method="POST")
-                                input(type="text", name="chat", value=m.chat, maxlength="255", required)
-                                button(type="submit") Guardar
-                        form(action=`/mensajes/${Otro.username}/${m.idMensaje}/borrar` method="POST" onsubmit="return confirm('¿Borrar este mensaje para los dos?')")
-                            button(type="submit") Borrar
+                - const nombreEmisor = mio ? (currentUser.firstName || currentUser.username) : (Otro.firstName || Otro.username)
+                - const nombreReceptor = mio ? (Otro.firstName || Otro.username) : (currentUser.firstName || currentUser.username)
+
+                if m.eliminado
+                    //-Mensaje borrado: aviso del sistema en el mismo lugar
+                    div.mensaje-sistema
+                        p #{mio ? 'Eliminaste este mensaje' : nombreEmisor + ' eliminó este mensaje'}
+                        small #{new Date(m.createdAt).toLocaleString('es-AR')}
+                else if m.tipo === 'solicitud'
+                    //-Solicitud de derechos de autor
+                    div.mensaje-sistema.solicitud
+                        p © #{nombreEmisor} le pidió los derechos de autor a #{nombreReceptor}
+                        if m.Imagen
+                            p Imagen:
+                                a(href=`/imagen/${m.idImagen}`)  #{m.Imagen.titulo}
+                        else
+                            p La imagen ya no existe
+                        if m.estado === 'pendiente'
+                            p Estado: pendiente. Pónganse de acuerdo por este chat.
+                            //-Solo el autor puede ceder; cualquiera de los dos puede cancelar
+                            if !mio
+                                form(action=`/mensajes/${Otro.username}/${m.idMensaje}/ceder` method="POST")
+                                    button(type="submit") Ceder derechos de autor
+                            form(action=`/mensajes/${Otro.username}/${m.idMensaje}/cancelar` method="POST")
+                                button(type="submit") Cancelar solicitud
+                        else if m.estado === 'cedida'
+                            p Estado: derechos cedidos ✔
+                            if m.Imagen
+                                a(href=`/mensajes/${m.idMensaje}/original`) 📎 Descargar original
+                        else
+                            p Estado: solicitud cancelada
+                        small #{new Date(m.createdAt).toLocaleString('es-AR')}
+                else
+                    //-Mensaje normal
+                    div.mensaje(class=(mio ? 'mio' : 'ajeno'))
+                        p #{m.chat}
+                        //-Imagen adjunta de mensajes viejos
+                        if m.Imagen
+                            a(href=`/mensajes/${m.idMensaje}/original`) 📎 Descargar original: #{m.Imagen.titulo}
+                        small #{new Date(m.createdAt).toLocaleString('es-AR')}
+                            if m.editado
+                                |  (editado)
+                        //-Editar y borrar: solo mis mensajes
+                        if mio
+                            details
+                                summary Editar
+                                form(action=`/mensajes/${Otro.username}/${m.idMensaje}/editar` method="POST")
+                                    input(type="text", name="chat", value=m.chat, maxlength="255", required)
+                                    button(type="submit") Guardar
+                            form(action=`/mensajes/${Otro.username}/${m.idMensaje}/borrar` method="POST" onsubmit="return confirm('¿Borrar este mensaje para los dos?')")
+                                button(type="submit") Borrar
         else
             p Todavía no hay mensajes. Escribí el primero.
     //-Enviar mensaje nuevo

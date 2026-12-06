@@ -535,3 +535,36 @@ input[type="file"] {
     background: none;
     margin: 6px 0 0 0;
 }
+
+/* Avisos del sistema en el chat (mensaje borrado, solicitud de derechos) */
+.mensaje-sistema {
+    align-self: center;
+    max-width: 80%;
+    text-align: center;
+    padding: 8px 14px;
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 13px;
+}
+
+.mensaje-sistema.solicitud {
+    font-style: normal;
+    border: 1px solid var(--gold);
+}
+
+.mensaje-sistema small {
+    display: block;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* Los botones dentro de avisos y el de pedir derechos no usan el estilo de tarjeta */
+.mensaje-sistema form,
+form.pedir-derechos {
+    padding: 0;
+    border: none;
+    background: none;
+    margin: 6px 4px 0 0;
+    display: inline-block;
+}

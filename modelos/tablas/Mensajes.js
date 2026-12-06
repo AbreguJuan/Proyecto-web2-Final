@@ -49,6 +49,21 @@ Mensajes.init(
         editado: {
             type: DataTypes.BOOLEAN,
             defaultValue: false
+        },
+        // Tipo de mensaje: 'texto' (normal) o 'solicitud' (pedido de derechos de autor)
+        tipo: {
+            type: DataTypes.STRING(20),
+            defaultValue: 'texto'
+        },
+        // Solo para solicitudes: 'pendiente', 'cedida' o 'cancelada'
+        estado: {
+            type: DataTypes.STRING(20),
+            allowNull: true
+        },
+        // Si el emisor borró el mensaje (el texto se vacía y se muestra un aviso del sistema)
+        eliminado: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
         }
     },
     {

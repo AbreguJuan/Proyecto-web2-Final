@@ -31,18 +31,30 @@ export async function listarConversaciones(req, res) {
             const idOtro = esMio ? m.idUsuarioReceptor : m.idUsuarioEmisor
 
             if (!conversaciones.has(idOtro)) {
+                // Texto de vista previa según el tipo de mensaje
+                let ultimo = m.chat
+                if (m.eliminado) ultimo = 'Mensaje eliminado'
+                else if (m.tipo === 'solicitud') ultimo = '© Solicitud de derechos de autor'
+                else if (m.idImagen) ultimo = '📎 ' + m.chat
+
                 conversaciones.set(idOtro, {
                     username: otro ? otro.username : null,
                     nombre: otro ? (otro.firstName || otro.username) : 'Usuario eliminado',
-                    ultimo: (m.idImagen ? '📎 ' : '') + m.chat,
+                    ultimo,
                     noLeidos: 0
                 })
             }
-            // Cuenta los mensajes que recibí y todavía no leí
-            if (!esMio && !m.leido) conversaciones.get(idOtro).noLeidos++
+            // Cuenta los mensajes recibidos sin leer (los borrados no cuentan)
+            if (!esMio && !m.leido && !m.eliminado) conversaciones.get(idOtro).noLeidos++
         }
 
-        res.render('mensaje/mensajes', { Conversaciones: [...conversaciones.values()] })
+        res.render('mensaje/mensajes', {
+            Conversaciones: [...conversaciones.values()],
+            // Aviso si se intentó abrir el chat de un usuario que no existe
+            alert: req.query.error === 'usuario'
+                ? { status: 'error', text: 'No se pudo abrir ese chat: el usuario no existe o ya no está disponible' }
+                : undefined
+        })
     } catch (error) {
         console.log(error)
         res.redirect('/publicaciones')
@@ -57,8 +69,8 @@ export async function verConversacion(req, res) {
             where: { username: req.params.username },
             attributes: ATRIBUTOS_USUARIO
         })
-        // Si no existe, o fue borrado, o soy yo mismo, vuelve a la lista
-        if (!otro || otro.idUsuario === yo) return res.redirect('/mensajes')
+        // Si no existe, fue borrado, o soy yo mismo, vuelve a la lista con un aviso
+        if (!otro || otro.idUsuario === yo) return res.redirect('/mensajes?error=usuario')
 
         const mensajes = await Mensajes.findAll({
             where: {
@@ -67,7 +79,7 @@ export async function verConversacion(req, res) {
                     { idUsuarioEmisor: otro.idUsuario, idUsuarioReceptor: yo }
                 ]
             },
-            // Solo id y título de la imagen adjunta, nunca el binario
+            // Solo id y título de la imagen asociada, nunca el binario
             include: [{ model: Imagen, attributes: ['idImagen', 'titulo'] }],
             order: [['createdAt', 'ASC']]
         })
@@ -110,7 +122,7 @@ export async function enviarMensaje(req, res) {
     res.redirect(`/mensajes/${encodeURIComponent(username)}`)
 }
 
-// Edita un mensaje (solo su emisor)
+// Edita un mensaje (solo su emisor; no se editan los borrados ni las solicitudes)
 export async function editarMensaje(req, res) {
     const { username, idMensaje } = req.params
     const texto = (req.body.chat || '').trim()
@@ -118,6 +130,7 @@ export async function editarMensaje(req, res) {
         const mensaje = await Mensajes.findByPk(idMensaje)
 
         if (mensaje && mensaje.idUsuarioEmisor === res.locals.currentUser.id
+            && !mensaje.eliminado && mensaje.tipo !== 'solicitud'
             && texto && texto.length <= MAX_CHAT) {
             await mensaje.update({ chat: texto, editado: true })
         }
@@ -127,14 +140,16 @@ export async function editarMensaje(req, res) {
     res.redirect(`/mensajes/${encodeURIComponent(username)}`)
 }
 
-// Borra un mensaje de verdad, para los dos lados (solo su emisor)
+// Borra un mensaje (solo su emisor). La fila queda para mostrar el aviso, pero el contenido se vacía
 export async function borrarMensaje(req, res) {
     const { username, idMensaje } = req.params
     try {
         const mensaje = await Mensajes.findByPk(idMensaje)
 
-        if (mensaje && mensaje.idUsuarioEmisor === res.locals.currentUser.id) {
-            await mensaje.destroy()
+        // Las solicitudes de derechos no se borran: son el registro de quién tiene los derechos
+        if (mensaje && mensaje.idUsuarioEmisor === res.locals.currentUser.id
+            && mensaje.tipo !== 'solicitud' && !mensaje.eliminado) {
+            await mensaje.update({ eliminado: true, chat: '', idImagen: null })
         }
     } catch (error) {
         console.log(error)
@@ -142,55 +157,102 @@ export async function borrarMensaje(req, res) {
     res.redirect(`/mensajes/${encodeURIComponent(username)}`)
 }
 
-// El autor de una imagen se la manda a otro usuario con la original adjunta
-export async function enviarOriginal(req, res) {
+// Un usuario pide los derechos de autor de una imagen protegida y se abre el chat con el autor
+export async function pedirDerechos(req, res) {
     const yo = res.locals.currentUser.id
-    const idImagen = req.params.id
-    const destinatario = (req.body.destinatario || '').trim()
-    const texto = (req.body.chat || '').trim() || 'Te envío la imagen original'
     try {
-        // Busca la imagen con el post al que pertenece, para saber quién es el autor
-        const imagen = await Imagen.findByPk(idImagen, {
-            attributes: ['idImagen'],
-            include: [{ model: Publicacion, attributes: ['idUsuario'] }]
+        // Busca la imagen, su post y el autor del post
+        const imagen = await Imagen.findByPk(req.params.id, {
+            attributes: ['idImagen', 'titulo', 'copyright', 'watermark'],
+            include: [{
+                model: Publicacion,
+                attributes: ['idPublicacion', 'idUsuario'],
+                include: [{ model: Usuario, as: 'Autor', required: true, attributes: ['idUsuario', 'username'] }]
+            }]
         })
         const post = imagen && imagen.Publicacions[0]
+        if (!post) return res.redirect('/publicaciones')
+        const autor = post.Autor
 
-        // Solo el autor puede enviar la original
-        if (!post || post.idUsuario !== yo) return res.redirect(`/imagen/${idImagen}`)
-
-        const otro = await Usuario.findOne({ where: { username: destinatario }, attributes: ['idUsuario'] })
-
-        // El destinatario tiene que existir, no ser yo, y el texto no pasarse del límite
-        if (!otro || otro.idUsuario === yo || texto.length > MAX_CHAT) {
-            return res.redirect(`/imagen/${idImagen}?error=1`)
+        // Solo se piden derechos de imágenes protegidas, y nunca de las propias
+        if (!(imagen.copyright || imagen.watermark) || autor.idUsuario === yo) {
+            return res.redirect(`/publicacion/${post.idPublicacion}`)
         }
 
-        await Mensajes.create({
-            idUsuarioEmisor: yo,
-            idUsuarioReceptor: otro.idUsuario,
-            chat: texto,
-            idImagen: imagen.idImagen
+        // Si ya hay una solicitud pendiente o cedida, no se crea otra
+        const existente = await Mensajes.findOne({
+            where: {
+                tipo: 'solicitud',
+                idUsuarioEmisor: yo,
+                idImagen: imagen.idImagen,
+                estado: { [Op.in]: ['pendiente', 'cedida'] }
+            }
         })
-        // Va directo al chat para que vea el mensaje enviado
-        res.redirect(`/mensajes/${encodeURIComponent(destinatario)}`)
+
+        if (!existente) {
+            await Mensajes.create({
+                idUsuarioEmisor: yo,
+                idUsuarioReceptor: autor.idUsuario,
+                chat: `Solicitud de derechos de autor de la imagen "${imagen.titulo}"`.slice(0, MAX_CHAT),
+                tipo: 'solicitud',
+                estado: 'pendiente',
+                idImagen: imagen.idImagen
+            })
+        }
+        // Va al chat con el autor para que hablen
+        res.redirect(`/mensajes/${encodeURIComponent(autor.username)}`)
     } catch (error) {
         console.log(error)
-        res.redirect(`/imagen/${idImagen}`)
+        res.redirect('/publicaciones')
     }
 }
 
-// Descarga la imagen original adjunta a un mensaje (solo emisor y receptor)
+// El autor cede los derechos: el solicitante podrá descargar la original
+export async function cederDerechos(req, res) {
+    const { username, idMensaje } = req.params
+    try {
+        const mensaje = await Mensajes.findByPk(idMensaje)
+
+        // Solo el autor (receptor de la solicitud) puede ceder, y solo si sigue pendiente
+        if (mensaje && mensaje.tipo === 'solicitud' && mensaje.estado === 'pendiente'
+            && mensaje.idUsuarioReceptor === res.locals.currentUser.id) {
+            await mensaje.update({ estado: 'cedida' })
+        }
+    } catch (error) {
+        console.log(error)
+    }
+    res.redirect(`/mensajes/${encodeURIComponent(username)}`)
+}
+
+// Cancela una solicitud pendiente (la puede cancelar cualquiera de los dos)
+export async function cancelarSolicitud(req, res) {
+    const { username, idMensaje } = req.params
+    const yo = res.locals.currentUser.id
+    try {
+        const mensaje = await Mensajes.findByPk(idMensaje)
+
+        if (mensaje && mensaje.tipo === 'solicitud' && mensaje.estado === 'pendiente'
+            && [mensaje.idUsuarioEmisor, mensaje.idUsuarioReceptor].includes(yo)) {
+            await mensaje.update({ estado: 'cancelada' })
+        }
+    } catch (error) {
+        console.log(error)
+    }
+    res.redirect(`/mensajes/${encodeURIComponent(username)}`)
+}
+
+// Descarga la imagen original asociada a un mensaje (solo emisor y receptor)
 export async function descargarOriginal(req, res) {
     const yo = res.locals.currentUser.id
     try {
         const mensaje = await Mensajes.findByPk(req.params.idMensaje)
 
-        // Tiene que tener adjunto y yo tengo que ser parte de la conversación
-        if (!mensaje || !mensaje.idImagen
-            || ![mensaje.idUsuarioEmisor, mensaje.idUsuarioReceptor].includes(yo)) {
-            return res.redirect('/mensajes')
-        }
+        // Tiene que tener imagen, yo tengo que ser parte del chat, y si es una
+        // solicitud el autor tiene que haber cedido los derechos
+        const habilitado = mensaje && mensaje.idImagen
+            && [mensaje.idUsuarioEmisor, mensaje.idUsuarioReceptor].includes(yo)
+            && (mensaje.tipo !== 'solicitud' || mensaje.estado === 'cedida')
+        if (!habilitado) return res.redirect('/mensajes')
 
         const imagen = await Imagen.findByPk(mensaje.idImagen)
         if (!imagen) return res.redirect('/mensajes')

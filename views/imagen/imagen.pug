@@ -2,7 +2,6 @@ extends ../layout.pug
 
 block content
     h1 #{Imagen.titulo}
-    //-Con copyright se bloquean el clic derecho y el arrastre de la imagen
     img(src=Imagen.src, alt=Imagen.titulo, style="max-width:100%", class=(Imagen.copyright ? 'protegida' : ''))
 
     //-Autor de la imagen
@@ -12,26 +11,28 @@ block content
                 img.avatar(src=Autor.avatarSrc, alt="Avatar", style="width:40px;height:40px;margin:0 10px 0 0;vertical-align:middle")
             | #{Autor.firstName || Autor.username}
 
-    //-Descarga: libre, salvo que tenga copyright
-    if !Imagen.copyright
-        a(href=`/imagen/${Imagen.idImagen}/descargar`) Descargar
-    else if EsAutor
-        p © Imagen protegida. Sos el autor.
+    //-Descarga y derechos
+    if EsAutor
+        if Imagen.copyright
+            p © Imagen protegida. Sos el autor.
+        a(href=`/imagen/${Imagen.idImagen}/descargar`) Descargar original
+    else if Solicitud === 'cedida'
+        p © El autor te cedió los derechos de esta imagen.
         a(href=`/imagen/${Imagen.idImagen}/descargar`) Descargar original
     else
-        p © Imagen protegida por #{Autor.firstName || Autor.username}. Para adquirir los derechos, contactá al autor.
-    //-Solo el autor: enviar la imagen original a otro usuario
-    if EsAutor
-        form(action=`/imagen/${Imagen.idImagen}/enviar-original` method="POST")
-            h3 Enviar la imagen original
-            if ErrorEnvio
-                p No se pudo enviar: revisá que el usuario exista y no seas vos
-            div
-                label Usuario destinatario:
-                input(type="text", name="destinatario", required)
-            div
-                label Mensaje (opcional):
-                input(type="text", name="chat", maxlength="200")
-            button(type="submit") Enviar original
+        //-Con copyright no se descarga; con marca de agua sola, se descarga la versión con marca
+        if !Imagen.copyright
+            a(href=`/imagen/${Imagen.idImagen}/descargar`) Descargar
+        else
+            p © Imagen protegida por #{Autor.firstName || Autor.username}.
+        //-Pedir los derechos (solo imágenes con copyright o marca de agua)
+        if Imagen.copyright || Imagen.watermark
+            if Solicitud === 'pendiente'
+                p Ya pediste los derechos de esta imagen. Esperá la respuesta del autor.
+                a(href=`/mensajes/${Autor.username}`) Ir al chat
+            else
+                form.pedir-derechos(action=`/imagen/${Imagen.idImagen}/pedir-derechos` method="POST")
+                    button(type="submit") Pedir derechos de autor
+
     p
         a(href=`/publicacion/${idPublicacion}`) Volver a la publicación
