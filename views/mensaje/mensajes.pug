@@ -1,0 +1,18 @@
+extends ../layout.pug
+
+block content
+    h1 Mensajes
+    div.seguidores
+        if Conversaciones && Conversaciones.length > 0
+            each c in Conversaciones
+                div
+                    //-Si la persona borró su cuenta, no hay link
+                    if c.username
+                        a(href=`/mensajes/${c.username}`) #{c.nombre}
+                    else
+                        span #{c.nombre}
+                    if c.noLeidos > 0
+                        span  (#{c.noLeidos} sin leer)
+                    p #{c.ultimo}
+        else
+            p Todavía no tenés conversaciones. Entrá al perfil de un usuario para escribirle.

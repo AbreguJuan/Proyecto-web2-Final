@@ -21,6 +21,7 @@ block content
         if currentUser && currentUser.username !== Usuario.username
             form(action=`/usuario/${Usuario.username}/${Usuario.idUsuario}/seguir` method="POST")
                 button(type="submit") #{esSeguido ? 'Dejar de seguir' : 'Seguir'}
+            a(href=`/mensajes/${Usuario.username}`) Enviar mensaje
         a(href=`/usuario/${Usuario.username}/seguidores`) Seguidores: #{Usuario.Seguidores ? Usuario.Seguidores.length : 0}
         a(href=`/usuario/${Usuario.username}/siguiendo`) Siguiendo: #{Usuario.Siguiendo ? Usuario.Siguiendo.length : 0}
         //-resto del perfil

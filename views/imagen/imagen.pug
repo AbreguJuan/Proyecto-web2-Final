@@ -20,6 +20,18 @@ block content
         a(href=`/imagen/${Imagen.idImagen}/descargar`) Descargar original
     else
         p © Imagen protegida por #{Autor.firstName || Autor.username}. Para adquirir los derechos, contactá al autor.
-
+    //-Solo el autor: enviar la imagen original a otro usuario
+    if EsAutor
+        form(action=`/imagen/${Imagen.idImagen}/enviar-original` method="POST")
+            h3 Enviar la imagen original
+            if ErrorEnvio
+                p No se pudo enviar: revisá que el usuario exista y no seas vos
+            div
+                label Usuario destinatario:
+                input(type="text", name="destinatario", required)
+            div
+                label Mensaje (opcional):
+                input(type="text", name="chat", maxlength="200")
+            button(type="submit") Enviar original
     p
         a(href=`/publicacion/${idPublicacion}`) Volver a la publicación

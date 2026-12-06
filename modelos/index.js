@@ -189,20 +189,17 @@ Imagen.belongsToMany(Coleccion, {
 })
 
 //Usuario puede enviar muchos mensajes y cada mensaje pertenece a un usuario
-//ID USUARIO EMISOR
-Usuario.hasMany(Mensajes, {
-    foreignKey: 'idUsuarioEmisor'
-})
-Mensajes.belongsTo(Usuario, {
-    foreignKey: 'idUsuarioEmisor'
-})
-//ID USUARIO RECEPTOR
-Usuario.hasMany(Mensajes, {
-    foreignKey: 'idUsuarioReceptor'
-})
-Mensajes.belongsTo(Usuario, {
-    foreignKey: 'idUsuarioReceptor'
-})
+// Usuario envía y recibe mensajes (alias distintos para poder distinguirlos en los include)
+Usuario.hasMany(Mensajes, { foreignKey: 'idUsuarioEmisor', as: 'MensajesEnviados' })
+Mensajes.belongsTo(Usuario, { foreignKey: 'idUsuarioEmisor', as: 'Emisor' })
+Usuario.hasMany(Mensajes, { foreignKey: 'idUsuarioReceptor', as: 'MensajesRecibidos' })
+Mensajes.belongsTo(Usuario, { foreignKey: 'idUsuarioReceptor', as: 'Receptor' })
+
+// Un mensaje puede llevar una imagen original adjunta.
+// Si la imagen se borra, el mensaje queda y el adjunto pasa a null
+Imagen.hasMany(Mensajes, { foreignKey: 'idImagen', onDelete: 'SET NULL' })
+Mensajes.belongsTo(Imagen, { foreignKey: 'idImagen', onDelete: 'SET NULL' })
+
 //Cada publicacion tiene muchas valorizaciones y cada valorizacion pertenece a una publicacion
 Publicacion.hasMany(Valoracion, { 
     foreignKey: 'idPublicacion' 

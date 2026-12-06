@@ -41,6 +41,8 @@ export async function verImagen(req, res) {
         })
     } catch (error) {
         console.log(error)
+        // Para mostrar un aviso si el envío de la original falló
+        ErrorEnvio: req.query.error === '1',
         res.redirect('/publicaciones')
     }
 }

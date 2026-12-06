@@ -496,3 +496,42 @@ input[type="file"] {
     color: var(--gold);
     margin: 6px 0;
 }
+
+/* ===== CHAT ===== */
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.mensaje {
+    max-width: 70%;
+    padding: 10px 14px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.mensaje.mio {
+    align-self: flex-end;
+    border-color: var(--gold);
+}
+
+.mensaje.ajeno {
+    align-self: flex-start;
+}
+
+.mensaje small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+/* Los forms de editar/borrar dentro de un mensaje no usan el estilo de tarjeta */
+.mensaje form {
+    padding: 0;
+    border: none;
+    background: none;
+    margin: 6px 0 0 0;
+}

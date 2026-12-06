@@ -34,6 +34,21 @@ Mensajes.init(
         fecha: {
             type: DataTypes.DATE,
             defaultValue: DataTypes.NOW
+        },
+        // Imagen original adjunta (opcional). La relación con Imagen se define en las asociaciones
+        idImagen: {
+            type: DataTypes.INTEGER,
+            allowNull: true
+        },
+        // Si el receptor ya abrió la conversación
+        leido: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
+        },
+        // Si el emisor editó el mensaje
+        editado: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
         }
     },
     {

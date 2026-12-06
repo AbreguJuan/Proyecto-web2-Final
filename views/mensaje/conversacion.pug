@@ -1,0 +1,34 @@
+extends ../layout.pug
+
+block content
+    h1 Chat con #{Otro.firstName || Otro.username}
+    div.chat
+        if Mensajes && Mensajes.length > 0
+            each m in Mensajes
+                //-Los mensajes míos van a la derecha, los de la otra persona a la izquierda
+                - const mio = m.idUsuarioEmisor === currentUser.id
+                div.mensaje(class=(mio ? 'mio' : 'ajeno'))
+                    p #{m.chat}
+                    //-Adjunto: imagen original enviada por su autor
+                    if m.Imagen
+                        a(href=`/mensajes/${m.idMensaje}/original`) 📎 Descargar original: #{m.Imagen.titulo}
+                    small #{new Date(m.createdAt).toLocaleString('es-AR')}
+                        if m.editado
+                            |  (editado)
+                    //-Editar y borrar: solo mis mensajes
+                    if mio
+                        details
+                            summary Editar
+                            form(action=`/mensajes/${Otro.username}/${m.idMensaje}/editar` method="POST")
+                                input(type="text", name="chat", value=m.chat, maxlength="255", required)
+                                button(type="submit") Guardar
+                        form(action=`/mensajes/${Otro.username}/${m.idMensaje}/borrar` method="POST" onsubmit="return confirm('¿Borrar este mensaje para los dos?')")
+                            button(type="submit") Borrar
+        else
+            p Todavía no hay mensajes. Escribí el primero.
+    //-Enviar mensaje nuevo
+    form(action=`/mensajes/${Otro.username}` method="POST")
+        div
+            input(type="text", name="chat", maxlength="255", placeholder="Escribí un mensaje", required)
+        button(type="submit") Enviar
+    a(href="/mensajes") Volver a mis mensajes
