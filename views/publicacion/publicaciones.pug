@@ -20,7 +20,7 @@ block content
                         each imagen in post.Imagens
                             //-Desde el listado, la imagen lleva primero al post
                             a(href=`/publicacion/${post.idPublicacion}`)
-                                img(src=imagen.src)
+                                img(src=imagen.src, class=(imagen.copyright ? 'protegida' : ''))
                     div.publicacion-body
                         a(href=`/publicacion/${post.idPublicacion}`)
                             h2 #{post.titulo}

@@ -10,8 +10,12 @@ block content
         div.publicacion-individual
             if Publicacion.Imagens
                 each imagen in Publicacion.Imagens
-                    a(href=`/imagen/${imagen.idImagen}`)
-                        img(src=imagen.src)
+                    div
+                        a(href=`/imagen/${imagen.idImagen}`)
+                            img(src=imagen.src, class=(imagen.copyright ? 'protegida' : ''))
+                        //-El aviso solo aparece si la imagen tiene copyright
+                        if imagen.copyright
+                            p.aviso-copyright © Esta imagen tiene copyright de #{Publicacion.Autor.firstName || Publicacion.Autor.username}
             div.publicacion-individual-body
                 h2 #{Publicacion.titulo}
                 h3 #{Publicacion.contenido}

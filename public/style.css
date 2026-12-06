@@ -480,3 +480,19 @@ input[type="file"] {
 @media (max-width: 380px) {
     .grilla { columns: 1; }
 }
+
+/* Imágenes con copyright: no se pueden seleccionar, arrastrar ni guardar con clic derecho */
+.protegida {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none; /* evita guardar con pulsación larga en iPhone */
+}
+
+/* Aviso de copyright */
+.aviso-copyright {
+    font-size: 12px;
+    color: var(--gold);
+    margin: 6px 0;
+}

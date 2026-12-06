@@ -3,7 +3,7 @@ extends ../layout.pug
 block content
     h1 #{Imagen.titulo}
     //-Con copyright se bloquean el clic derecho y el arrastre de la imagen
-    img(src=Imagen.src, alt=Imagen.titulo, style="max-width:100%", oncontextmenu=(Imagen.copyright ? "return false" : false), draggable=(Imagen.copyright ? "false" : "true"))
+    img(src=Imagen.src, alt=Imagen.titulo, style="max-width:100%", class=(Imagen.copyright ? 'protegida' : ''))
 
     //-Autor de la imagen
     div.autor-imagen
