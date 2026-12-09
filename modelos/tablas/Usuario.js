@@ -56,7 +56,17 @@ Usuario.init(
         },
         avatarTipo: {
             type: DataTypes.STRING(50)
-        }
+        },
+        // Cuenta baneada por el admin (queda oculta como una borrada, pero se puede restaurar)
+        baneado: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
+        },
+        // Motivo del baneo: se le muestra al usuario si intenta ingresar
+        motivoBaneo: {
+            type: DataTypes.STRING(500),
+            allowNull: true
+        },
     }, {
     sequelize, //necesario para la coneccion a la base de datos
     modelName: 'Usuario', //nombre del modelo en JavaScript

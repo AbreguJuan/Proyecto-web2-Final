@@ -597,3 +597,36 @@ form.pedir-derechos {
     background: none;
     margin: 6px 6px 0 0;
 }
+
+/* ===== EVIDENCIA DE UNA DENUNCIA ===== */
+.comentario-denunciado {
+    padding: 10px 14px;
+    background-color: var(--surface);
+    max-width: 700px;
+}
+
+.denuncia.confirmada {
+    border-color: var(--error);
+}
+
+textarea {
+    width: 100%;
+    padding: 10px 14px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    resize: vertical;
+}
+
+textarea:focus {
+    border-color: var(--gold);
+}
+
+/* Borde rojo sobre lo denunciado: el post entero o solo el comentario.
+   Tiene que ir al final para pisar el borde normal de .publicacion-individual */
+.denunciado {
+    border: 2px solid #e74c3c;
+}

@@ -1,0 +1,29 @@
+extends ../layout.pug
+
+block content
+    include ../alertas.pug
+    +alert(alert)
+    h1 Usuarios denunciados
+    p Una cuenta se puede banear con #{Limite} infracciones confirmadas dentro de los últimos #{Vigencia} días. Las más viejas se conservan, pero ya no cuentan.
+    a(href="/admin/denuncias") Volver a las denuncias
+    if Usuarios && Usuarios.length > 0
+        each u in Usuarios
+            div.denuncia(class=(u.estado === 'baneada' ? 'confirmada' : (u.vigentes > 0 ? 'pendiente' : '')))
+                p
+                    strong #{u.username}
+                    |  · cuenta #{u.estado}
+                p Denuncias recibidas: #{u.total} (#{u.pendientes} pendientes)
+                p Infracciones confirmadas: #{u.confirmadas} en total, #{u.vigentes} vigentes de #{Limite}
+                a(href=`/admin/denuncias?estado=todas&denunciado=${u.idUsuario}`) Ver sus denuncias
+                if u.estado === 'baneada'
+                    p Motivo del baneo: #{u.motivoBaneo}
+                    form(action=`/admin/usuarios/${u.idUsuario}/quitar-baneo` method="POST" onsubmit="return confirm('¿Quitar el baneo y restaurar la cuenta?')")
+                        button(type="submit") Quitar baneo
+                else if u.puedeBanear
+                    form(action=`/admin/usuarios/${u.idUsuario}/banear` method="POST" onsubmit="return confirm('¿Banear esta cuenta?')")
+                        div
+                            label Motivo del baneo (obligatorio):
+                            input(type="text", name="motivo", maxlength="500", required)
+                        button(type="submit") Banear cuenta
+    else
+        p Todavía no hay usuarios denunciados

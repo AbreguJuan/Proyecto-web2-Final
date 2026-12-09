@@ -2,10 +2,13 @@ import { Router } from 'express'
 import {
     getDenunciar, 
     postDenunciar, 
-    listarDenuncias,
+    listarDenuncias, 
+    verDenuncia,
+    confirmarDenuncia, 
     descartarDenuncia, 
-    eliminarContenido, 
-    borrarDenuncia,
+    listarDenunciados, 
+    banearUsuario, 
+    quitarBaneo
 } from '../controler/denuncia.js'
 import { authMiddleware, soloAdmin } from '../middleware/autentificacion.js'
 
@@ -17,10 +20,14 @@ denunciaRouter.post('/publicacion/:id/denunciar', authMiddleware, postDenunciar)
 denunciaRouter.get('/publicacion/:id/comentario/:idComentario/denunciar', authMiddleware, getDenunciar)
 denunciaRouter.post('/publicacion/:id/comentario/:idComentario/denunciar', authMiddleware, postDenunciar)
 
-// Panel de administración: pasa por dos controles, estar logueado y ser admin
+
+// Panel de administración: dos controles, estar logueado y ser admin
 denunciaRouter.get('/admin/denuncias', authMiddleware, soloAdmin, listarDenuncias)
+denunciaRouter.get('/admin/denuncias/:id', authMiddleware, soloAdmin, verDenuncia)
+denunciaRouter.post('/admin/denuncias/:id/confirmar', authMiddleware, soloAdmin, confirmarDenuncia)
 denunciaRouter.post('/admin/denuncias/:id/descartar', authMiddleware, soloAdmin, descartarDenuncia)
-denunciaRouter.post('/admin/denuncias/:id/eliminar-contenido', authMiddleware, soloAdmin, eliminarContenido)
-denunciaRouter.post('/admin/denuncias/:id/borrar', authMiddleware, soloAdmin, borrarDenuncia)
+denunciaRouter.get('/admin/denunciados', authMiddleware, soloAdmin, listarDenunciados)
+denunciaRouter.post('/admin/usuarios/:id/banear', authMiddleware, soloAdmin, banearUsuario)
+denunciaRouter.post('/admin/usuarios/:id/quitar-baneo', authMiddleware, soloAdmin, quitarBaneo)
 
 export default denunciaRouter

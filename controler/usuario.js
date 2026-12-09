@@ -32,10 +32,12 @@ export async function perfilUsuario(req, res) {
                 {
                     model: Publicacion,
                     as: 'Publicaciones',
+                    where: { oculto: false },
+                    required: false, // sin esto, un usuario sin posts visibles no cargaría
                     include: [
                         { model: Imagen, attributes: { exclude: ['original'] } },
                         { model: Etiqueta },
-                        { model: Comentario }
+                        { model: Comentario, where: { oculto: false }, required: false }
                     ]
                 },
                 { model: Seguidores, as: 'Seguidores' },

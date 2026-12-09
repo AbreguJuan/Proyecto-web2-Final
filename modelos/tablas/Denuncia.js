@@ -53,7 +53,22 @@ Denuncia.init(
                 model: Comentario,
                 key: 'idComentario'
             }
-        }
+        },
+        // Explicación del admin sobre su decisión
+        respuesta: {
+            type: DataTypes.TEXT,
+            allowNull: true
+        },
+        // Cuándo se resolvió. Para las confirmadas, de acá se cuenta la caducidad
+        fechaResolucion: {
+            type: DataTypes.DATE,
+            allowNull: true
+        },
+        // Autor del contenido denunciado (para llevar su registro de infracciones)
+        idDenunciado: {
+            type: DataTypes.INTEGER,
+            allowNull: true
+        },
     },
     {
         sequelize,

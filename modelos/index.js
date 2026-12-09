@@ -110,6 +110,13 @@ Comentario.hasMany(Denuncia, {
 Denuncia.belongsTo(Comentario, {
     foreignKey: 'idComentario'
 })
+// Usuario denunciado (el autor del post o comentario)
+Usuario.hasMany(Denuncia, { 
+    foreignKey: 'idDenunciado', as: 'DenunciasRecibidas' 
+})
+Denuncia.belongsTo(Usuario, { 
+    foreignKey: 'idDenunciado', as: 'Denunciado' 
+})
 
 //Usuario puede tener muchos seguidores y cada seguidor puede seguir a muchos usuarios
 //ID USUARIO

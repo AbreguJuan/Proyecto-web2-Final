@@ -27,6 +27,11 @@ Publicacion.init(
             type: DataTypes.BOOLEAN,
             defaultValue: false
         },
+        // true cuando el admin confirma una denuncia: el contenido no se muestra pero se conserva como prueba
+        oculto: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
+        },
     },
     {
         sequelize,

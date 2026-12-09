@@ -25,28 +25,28 @@ export async function ingresarUsuario(req, res) {
     }
 
     try {
-        //Busca usuario por email
-        const usuarioEncontrado = await Usuario.findOne({
-            where: {
-                email: mail
-            }
-        })
-        //Si no existe el usuario
+        //Busca usuario por email (las cuentas borradas o baneadas no aparecen)
+        const usuarioEncontrado = await Usuario.findOne({ where: { email: mail } })
+
         if (!usuarioEncontrado) {
+            // Una cuenta baneada queda oculta como una borrada: se busca aparte para avisarle el motivo
+            const baneada = await Usuario.findOne({ where: { email: mail, baneado: true }, paranoid: false })
+            // Solo se avisa si la contraseña es correcta, así no se revela a desconocidos qué cuentas están baneadas
+            if (baneada && await baneada.validatePassword(pass)) {
+                return res.status(403).render('login/ingresar', {
+                    alert: { status: 'error', text: `Tu cuenta fue suspendida por un administrador. Motivo: ${baneada.motivoBaneo}` },
+                    formValues: req.body
+                })
+            }
             return res.status(400).render('login/ingresar', {
-                alert: {
-                    status: "error",
-                    text: "Correo electrónico o contraseña incorrectos"
-                },
-                //manda devuelta los datos en caso de error
+                alert: { status: 'error', text: 'Correo electrónico o contraseña incorrectos' },
                 formValues: req.body
             })
-            return
         }
         //Validar la contraseña con bcrypt
         const isValidated = await usuarioEncontrado.validatePassword(pass)
         if (!isValidated) {
-            return res.status(400).render('login/ingresar', { 
+            return res.status(400).render('login/ingresar', {
                 alert: {
                     status: "error",
                     text: "Correo electrónico o contraseña incorrectos"
@@ -59,7 +59,7 @@ export async function ingresarUsuario(req, res) {
         //Si el usuario es encontrado y la contraseña es correcta => crea la sesion del usuario
         req.session.Usuario = {
             id: usuarioEncontrado.idUsuario,
-        } 
+        }
 
         //Si esta todo ok => redirecciona a la pagina de inicio
         res.redirect(`/usuario/${usuarioEncontrado.username}`)
@@ -91,24 +91,24 @@ export async function registrarseUsuario(req, res) {
     const confirmPass = confirmPassword.trim()
 
     if (!usernameT || !mail || !pass || !confirmPass) {
-        return res.status(400).render('login/registrarse', { 
-            alert: { 
-                status: 'error', 
-                text: 'Todos los campos son obligatorios' 
+        return res.status(400).render('login/registrarse', {
+            alert: {
+                status: 'error',
+                text: 'Todos los campos son obligatorios'
             },
             //manda devuelta los datos en caso de error
-            formValues: req.body 
+            formValues: req.body
         })
     }
 
     if (pass != confirmPass) {
-        return res.status(400).render('login/registrarse', { 
-            alert: { 
-                status: 'error', 
-                text: 'Las contraseñas no coinciden' 
+        return res.status(400).render('login/registrarse', {
+            alert: {
+                status: 'error',
+                text: 'Las contraseñas no coinciden'
             },
             //manda devuelta los datos en caso de error
-            formValues: req.body 
+            formValues: req.body
         })
     }
 
@@ -121,19 +121,19 @@ export async function registrarseUsuario(req, res) {
         //Si todo sale bien me redirige al menu principal
         res.redirect('/')
     } catch (error) {
-        return res.status(500).render('login/registrarse', { 
-            alert: { 
-                status: 'error', 
+        return res.status(500).render('login/registrarse', {
+            alert: {
+                status: 'error',
                 text: 'Error al registrar usuario'
             },
             //manda devuelta los datos en caso de error
-            formValues: req.body 
+            formValues: req.body
         })
     }
 }
 
 export async function cerrarSesion(req, res) {
-    if(req.session) {
-        req.session.destroy(()=> res.redirect('/'))
+    if (req.session) {
+        req.session.destroy(() => res.redirect('/'))
     }
 }

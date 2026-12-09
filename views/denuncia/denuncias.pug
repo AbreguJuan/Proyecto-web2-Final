@@ -4,13 +4,18 @@ block content
     h1 Denuncias
     div.filtros
         a(href="/admin/denuncias") Pendientes
+        a(href="/admin/denuncias?estado=confirmada") Confirmadas
         a(href="/admin/denuncias?estado=descartada") Descartadas
         a(href="/admin/denuncias?estado=todas") Todas
+        a(href="/admin/denunciados") Usuarios denunciados
     if Denuncias && Denuncias.length > 0
         each d in Denuncias
             div.denuncia(class=d.estado)
-                p #{d.tipo} denunciada por #{d.denunciante || 'Usuario eliminado'} · #{new Date(d.createdAt).toLocaleString('es-AR')}
+                p #{d.tipo} · #{d.estado} · #{new Date(d.createdAt).toLocaleString('es-AR')}
+                p Denunciante: #{d.denunciante || 'Usuario eliminado'} · Denunciado: #{d.denunciado || '—'}
                 p Motivo: #{d.motivo}
+                p Contenido: "#{d.resumen || '(ya no existe)'}"
+                a(href=`/admin/denuncias/${d.idDenuncia}`) #{d.estado === 'pendiente' ? 'Revisar y responder' : 'Ver detalle'}
                 if d.descripcion
                     p Detalle: #{d.descripcion}
                 p Contenido: "#{d.resumen || '(sin contenido)'}" de #{d.autor || 'Usuario eliminado'}

@@ -19,6 +19,7 @@ import { Mensajes } from '../modelos/tablas/Mensajes.js'
 //IMPORT SCRIPT DE UTILS
 import { aplicarMarcaDeAgua } from '../utils/marcaAgua.js'
 import { borrarPublicacionCompleta } from '../utils/borrado.js'
+import { tieneDenunciaActiva } from '../utils/denuncias.js'
 
 //Muestra la publicacion seleccionada (findOne)
 export async function mostrarPublicacion(req, res) {
@@ -33,6 +34,8 @@ export async function mostrarPublicacion(req, res) {
                 { model: Etiqueta },
                 {
                     model: Comentario,
+                    where: { oculto: false },
+                    required: false,
                     include: [{ model: Usuario, as: 'AutorDelComentario' }]
                 },
                 { model: Valoracion }
@@ -84,11 +87,12 @@ export async function mostrarPublicacion(req, res) {
 export async function mostrarPublicaciones(req, res) {
     try {
         const publicaciones = await Publicacion.findAll({
+            where: { oculto: false }, // los posts ocultos por una denuncia no se muestran
             include: [
                 { model: Usuario, as: 'Autor', required: true }, // si el autor está borrado, el post no aparece
                 { model: Imagen, attributes: { exclude: ['original'] } },
                 { model: Etiqueta },
-                { model: Comentario },
+                { model: Comentario, where: { oculto: false }, required: false }, // sin comentarios ocultos
                 { model: Valoracion }
             ],
             order: [['createdAt', 'DESC']]
@@ -187,10 +191,11 @@ export async function buscarPublicaciones(req, res) {
                 { model: Usuario, as: 'Autor', required: false },
                 { model: Imagen, attributes: { exclude: ['original'] } },
                 { model: Etiqueta, required: false },
-                { model: Comentario },
+                { model: Comentario, where: { oculto: false }, required: false },
                 { model: Valoracion }
             ],
             where: {
+                oculto: false,
                 [Op.or]: [
                     { '$Autor.username$': { [Op.iLike]: `%${buscar}%` } },
                     { '$Etiqueta.etiqueta$': { [Op.iLike]: `%${buscar}%` } }
@@ -270,6 +275,8 @@ export async function getEditarPublicacion(req, res) {
         if (publicacion.idUsuario !== req.session.Usuario.id) {
             return res.redirect(`/publicacion/${idPublicacion}`)
         }
+        // Llama a la funcion tieneDenunciaActiva en Utils
+        if (await tieneDenunciaActiva('idPublicacion', idPublicacion)) return res.redirect(`/publicacion/${idPublicacion}`)
 
         res.render('publicacion/editarPublicacion', { Publicacion: publicacion.toJSON() })
     } catch (error) {
@@ -291,6 +298,9 @@ export async function putEditarPublicacion(req, res) {
             return res.redirect(`/publicacion/${idPublicacion}`)
         }
 
+        // Llama a la funciona tieneDenunciaActiva de Utils
+        if (await tieneDenunciaActiva('idPublicacion', idPublicacion)) return res.redirect(`/publicacion/${idPublicacion}`)
+
         await publicacion.update({ titulo, contenido })
 
         res.redirect(`/publicacion/${idPublicacion}`)
@@ -305,7 +315,8 @@ export async function deletePublicacion(req, res) {
         const publicacion = await Publicacion.findByPk(req.params.id, { attributes: ['idPublicacion', 'idUsuario'] })
 
         // Solo el autor borra su publicación
-        if (publicacion && publicacion.idUsuario === req.session.Usuario.id) {
+        if (publicacion && publicacion.idUsuario === req.session.Usuario.id
+        && !(await tieneDenunciaActiva('idPublicacion', publicacion.idPublicacion))) {
             // Utiliza la siguiente funcion en Utils/Borrado
             await borrarPublicacionCompleta(publicacion.idPublicacion)
         }
@@ -319,8 +330,8 @@ export async function deletePublicacion(req, res) {
 export async function listarEtiquetas(req, res) {
     try {
         const etiquetas = await Etiqueta.findAll({
-            // Solo trae los ids de las publicaciones, para poder contarlas
-            include: [{ model: Publicacion, attributes: ['idPublicacion'], through: { attributes: [] } }],
+            // Solo trae los ids de las publicaciones, para poder contarlas y que no esten ocultos.
+            include: [{ model: Publicacion, attributes: ['idPublicacion'], through: { attributes: [] }, where: { oculto: false }, required: false }],
             order: [['etiqueta', 'ASC']]
         })
 
@@ -358,12 +369,12 @@ export async function publicacionesPorEtiqueta(req, res) {
 
         // Paso 2: trae esas publicaciones completas (así muestran todas sus etiquetas, no solo la elegida)
         const publicaciones = await Publicacion.findAll({
-            where: { idPublicacion: ids },
+            where: { idPublicacion: ids, oculto: false },
             include: [
                 { model: Usuario, as: 'Autor', required: true }, // oculta posts de usuarios borrados
                 { model: Imagen, attributes: { exclude: ['original'] } },
                 { model: Etiqueta },
-                { model: Comentario },
+                { model: Comentario, where: { oculto: false }, required: false },
                 { model: Valoracion }
             ],
             order: [['createdAt', 'DESC']]

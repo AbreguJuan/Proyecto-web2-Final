@@ -2,7 +2,7 @@ import { Model, DataTypes } from "sequelize";
 import sequelize from "../config.js";
 import Usuario from "./Usuario.js";
 
-export class Comentario extends Model {}
+export class Comentario extends Model { }
 
 Comentario.init(
     {
@@ -26,7 +26,12 @@ Comentario.init(
         fecha: {
             type: DataTypes.DATE,
             defaultValue: DataTypes.NOW
-        }
+        },
+        // true cuando el admin confirma una denuncia: el contenido no se muestra pero se conserva como prueba
+        oculto: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
+        },
     },
     {
         sequelize,

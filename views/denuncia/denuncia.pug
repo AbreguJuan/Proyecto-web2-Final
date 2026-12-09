@@ -1,0 +1,63 @@
+extends ../layout.pug
+
+block content
+    include ../alertas.pug
+    +alert(alert)
+    h1 Denuncia n° #{Denuncia.idDenuncia}
+    a(href="/admin/denuncias") Volver a las denuncias
+
+    div.denuncia(class=Denuncia.estado)
+        p #{Denuncia.tipo} denunciada por #{Denuncia.denunciante || 'Usuario eliminado'} · #{new Date(Denuncia.createdAt).toLocaleString('es-AR')}
+        p Motivo: #{Denuncia.motivo}
+        if Denuncia.descripcion
+            p Detalle: #{Denuncia.descripcion}
+        p Estado: #{Denuncia.estado}
+        //-Registro de infracciones del denunciado
+        if Denuncia.denunciado
+            p Denunciado: #{Denuncia.denunciado}
+        if Infracciones
+            p Infracciones confirmadas: #{Infracciones.vigentes} vigentes de #{Limite} para el baneo (#{Infracciones.confirmadas} en total, caducan a los #{Vigencia} días)
+            a(href="/admin/denunciados") Ver usuarios denunciados
+
+    h2 Contenido denunciado
+    if PostDenunciado
+        //-Publicación denunciada: se marca entera con borde rojo
+        div.publicacion-individual.denunciado
+            if PostDenunciado.Imagens
+                each imagen in PostDenunciado.Imagens
+                    img(src=imagen.src, style="max-width:300px")
+            div.publicacion-individual-body
+                h2 #{PostDenunciado.titulo}
+                h3 #{PostDenunciado.contenido}
+                div.etiquetas
+                    if PostDenunciado.Etiqueta
+                        each etiqueta in PostDenunciado.Etiqueta
+                            span.etiqueta #{etiqueta.etiqueta}
+                p Publicada por #{PostDenunciado.Autor ? PostDenunciado.Autor.username : 'usuario eliminado'} · #{new Date(PostDenunciado.createdAt).toLocaleDateString('es-AR')}
+                if PostDenunciado.oculto
+                    p.aviso-copyright Esta publicación está oculta para los usuarios
+    else if ComentarioDenunciado
+        //-Comentario denunciado: solo el comentario lleva borde rojo
+        p En la publicación "#{ComentarioDenunciado.titulo}":
+        div.comentario-denunciado.denunciado
+            p #{ComentarioDenunciado.comentario}
+            small #{ComentarioDenunciado.autor || 'usuario eliminado'} · #{new Date(ComentarioDenunciado.createdAt).toLocaleString('es-AR')}
+            if ComentarioDenunciado.oculto
+                p.aviso-copyright Este comentario está oculto para los usuarios
+    else
+        p El contenido ya no existe
+
+    h2 Resolución
+    if Denuncia.estado === 'pendiente'
+        //-Un solo formulario con dos botones: cada uno envía a su propia ruta
+        form(method="POST")
+            div
+                label Respuesta del administrador (obligatoria):
+                textarea(name="respuesta", rows="4", maxlength="500", required)= Respuesta || ''
+            button(type="submit", formaction=`/admin/denuncias/${Denuncia.idDenuncia}/confirmar`, onclick="return this.form.reportValidity() && confirm('Se va a ocultar el contenido denunciado. ¿Confirmar la denuncia?')") Confirmar y ocultar contenido
+            button(type="submit", formaction=`/admin/denuncias/${Denuncia.idDenuncia}/descartar`, onclick="return this.form.reportValidity()") Descartar denuncia
+    else
+        p Decisión: #{Denuncia.estado === 'confirmada' ? 'denuncia confirmada, contenido oculto' : 'denuncia descartada'}
+        p Respuesta: #{Denuncia.respuesta || '(sin respuesta)'}
+        if Denuncia.fechaResolucion
+            p Resuelta el #{new Date(Denuncia.fechaResolucion).toLocaleString('es-AR')}

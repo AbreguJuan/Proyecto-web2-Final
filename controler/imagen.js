@@ -11,6 +11,7 @@ export async function verImagen(req, res) {
             attributes: { exclude: ['original'] }, // la original nunca viaja a la vista
             include: [{
                 model: Publicacion,
+                where: { oculto: false },
                 include: [{
                     model: Usuario,
                     as: 'Autor',
@@ -66,6 +67,7 @@ export async function descargarImagen(req, res) {
         const imagen = await Imagen.findByPk(req.params.id, {
             include: [{
                 model: Publicacion,
+                where: { oculto: false },
                 include: [{ model: Usuario, as: 'Autor', required: true, attributes: ['username'] }]
             }]
         })

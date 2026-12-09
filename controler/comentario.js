@@ -7,6 +7,7 @@ import { Notificaciones } from '../modelos/tablas/Notificaciones.js'
 import { Denuncia } from '../modelos/tablas/Denuncia.js'
 //IMPORT SCRIPT DE UTILS
 import { borrarComentarioCompleto } from '../utils/borrado.js'
+import { tieneDenunciaActiva } from '../utils/denuncias.js'
 
 // Crea un comentario nuevo y lo vincula a la publicación
 export async function postPublicarComentario(req, res) {
@@ -46,7 +47,8 @@ export async function editarComentario(req, res) {
         const comentario = await Comentario.findByPk(idComentario)
 
         // Solo el autor del comentario puede editarlo
-        if (comentario && comentario.idUsuario === req.session.Usuario.id) {
+        if (comentario && comentario.idUsuario === req.session.Usuario.id
+            && !(await tieneDenunciaActiva('idComentario', comentario.idComentario))) {
             await comentario.update({ comentario: req.body.comentario })
         }
     } catch (error) {
@@ -67,7 +69,9 @@ export async function borrarComentario(req, res) {
         const puedeBorrar = comentario && publicacion &&
             (comentario.idUsuario === idUsuario || publicacion.idUsuario === idUsuario)
         // Utiliza la siguiente funcion en Utils/Borrado
-        if (puedeBorrar) await borrarComentarioCompleto(comentario.idComentario)
+        if (puedeBorrar && !(await tieneDenunciaActiva('idComentario', comentario.idComentario))) {
+            await borrarComentarioCompleto(comentario.idComentario)
+        }
     } catch (error) {
         console.log(error)
     }
