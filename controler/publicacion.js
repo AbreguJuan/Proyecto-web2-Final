@@ -1,3 +1,6 @@
+import { Op } from 'sequelize'
+import sequelize from '../modelos/config.js'
+//IMPORT TABLAS DE MODELOS
 import { Usuario } from '../modelos/tablas/Usuario.js'
 import { Publicacion } from '../modelos/tablas/Publicacion.js'
 import { Imagen } from '../modelos/tablas/Imagen.js'
@@ -6,17 +9,16 @@ import { Comentario } from '../modelos/tablas/Comentario.js'
 import { MeGusta } from '../modelos/tablas/MeGusta.js'
 import { Valoracion } from '../modelos/tablas/Valoracion.js'
 import { Seguidores } from '../modelos/tablas/Seguidores.js'
-import usuarioRouter from '../routes/usuario.js'
-import sequelize from '../modelos/config.js'
 import { Notificaciones } from '../modelos/tablas/Notificaciones.js'
 import { Denuncia } from '../modelos/tablas/Denuncia.js'
 import { ImagenesPublicacion } from '../modelos/tablas/ImagenesPublicacion.js'
 import { PublicacionEtiqueta } from '../modelos/tablas/PublicacionEtiqueta.js'
 import { PublicacionComentario } from '../modelos/tablas/PublicacionComentarios.js'
 import { ColeccionPublicaciones } from '../modelos/tablas/ColeccionPublicaciones.js'
-import { Op } from 'sequelize'
-import { aplicarMarcaDeAgua } from '../utils/marcaAgua.js'
 import { Mensajes } from '../modelos/tablas/Mensajes.js'
+//IMPORT SCRIPT DE UTILS
+import { aplicarMarcaDeAgua } from '../utils/marcaAgua.js'
+import { borrarPublicacionCompleta } from '../utils/borrado.js'
 
 //Muestra la publicacion seleccionada (findOne)
 export async function mostrarPublicacion(req, res) {
@@ -297,55 +299,20 @@ export async function putEditarPublicacion(req, res) {
         res.redirect(`/publicacion/${idPublicacion}`)
     }
 }
-// Borra una publicación de verdad y todo lo que depende de ella (solo el autor puede)
+// Borra una publicación (solo el autor puede)
 export async function deletePublicacion(req, res) {
-    const idPublicacion = req.params.id
-    const idUsuario = req.session.Usuario.id
-    // La transacción hace que se borre todo o nada: si algo falla, se deshace
-    const t = await sequelize.transaction()
-
     try {
-        const publicacion = await Publicacion.findByPk(idPublicacion, {
-            include: [{ model: Imagen }, { model: Comentario }],
-            transaction: t
-        })
+        const publicacion = await Publicacion.findByPk(req.params.id, { attributes: ['idPublicacion', 'idUsuario'] })
 
-        // Si no existe o el usuario no es el autor, no borra nada
-        if (!publicacion || publicacion.idUsuario !== idUsuario) {
-            await t.rollback()
-            return res.redirect('/publicaciones')
+        // Solo el autor borra su publicación
+        if (publicacion && publicacion.idUsuario === req.session.Usuario.id) {
+            // Utiliza la siguiente funcion en Utils/Borrado
+            await borrarPublicacionCompleta(publicacion.idPublicacion)
         }
-
-        // Guardo los ids ahora, porque después de borrar las relaciones ya no los puedo consultar
-        const idsImagenes = publicacion.Imagens.map(img => img.idImagen)
-        const idsComentarios = publicacion.Comentarios.map(com => com.idComentario)
-
-        // 1. Registros que apuntan a la publicación o a sus comentarios
-        await Notificaciones.destroy({ where: { [Op.or]: [{ idPublicacion }, { idComentario: idsComentarios }] }, transaction: t })
-        await Denuncia.destroy({ where: { [Op.or]: [{ idPublicacion }, { idComentario: idsComentarios }] }, transaction: t })
-        await Valoracion.destroy({ where: { idPublicacion }, transaction: t })
-        await MeGusta.destroy({ where: { idPublicacion }, transaction: t })
-
-        // 2. Tablas intermedias (las etiquetas no se borran, las comparten otros posts)
-        await ImagenesPublicacion.destroy({ where: { idPublicacion }, transaction: t })
-        await PublicacionEtiqueta.destroy({ where: { idPublicacion }, transaction: t })
-        await PublicacionComentario.destroy({ where: { idPublicacion }, transaction: t })
-        await ColeccionPublicaciones.destroy({ where: { idPublicacion }, transaction: t })
-
-        // 3. Comentarios e imágenes del post
-        await Comentario.destroy({ where: { idComentario: idsComentarios }, transaction: t })
-        await Imagen.destroy({ where: { idImagen: idsImagenes }, transaction: t })
-
-        // 4. Por último, la publicación
-        await publicacion.destroy({ transaction: t })
-
-        await t.commit()
-        res.redirect('/publicaciones')
     } catch (error) {
-        await t.rollback()
         console.log(error)
-        res.redirect('/publicaciones')
     }
+    res.redirect('/publicaciones')
 }
 
 // Lista todas las etiquetas con la cantidad de publicaciones que usan cada una

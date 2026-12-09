@@ -97,11 +97,12 @@ Publicacion.hasMany(Denuncia, {
 Denuncia.belongsTo(Publicacion, {
     foreignKey: 'idPublicacion'
 })
-Usuario.hasMany(Denuncia, {
-    foreignKey: 'idUsuario'
+// El usuario es quien hizo la denuncia
+Usuario.hasMany(Denuncia, { 
+    foreignKey: 'idUsuario', as: 'DenunciasHechas' 
 })
-Denuncia.belongsTo(Usuario, {
-    foreignKey: 'idUsuario'
+Denuncia.belongsTo(Usuario, { 
+    foreignKey: 'idUsuario', as: 'Denunciante' 
 })
 Comentario.hasMany(Denuncia, {
     foreignKey: 'idComentario'

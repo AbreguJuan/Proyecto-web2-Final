@@ -1,0 +1,29 @@
+extends ../layout.pug
+
+block content
+    h1 Denuncias
+    div.filtros
+        a(href="/admin/denuncias") Pendientes
+        a(href="/admin/denuncias?estado=descartada") Descartadas
+        a(href="/admin/denuncias?estado=todas") Todas
+    if Denuncias && Denuncias.length > 0
+        each d in Denuncias
+            div.denuncia(class=d.estado)
+                p #{d.tipo} denunciada por #{d.denunciante || 'Usuario eliminado'} · #{new Date(d.createdAt).toLocaleString('es-AR')}
+                p Motivo: #{d.motivo}
+                if d.descripcion
+                    p Detalle: #{d.descripcion}
+                p Contenido: "#{d.resumen || '(sin contenido)'}" de #{d.autor || 'Usuario eliminado'}
+                if d.enlace
+                    a(href=d.enlace) Ver publicación
+                p Estado: #{d.estado}
+                if d.estado === 'pendiente'
+                    form(action=`/admin/denuncias/${d.idDenuncia}/descartar` method="POST")
+                        button(type="submit") Descartar denuncia
+                    form(action=`/admin/denuncias/${d.idDenuncia}/eliminar-contenido` method="POST" onsubmit="return confirm('Se va a borrar el contenido de forma definitiva. ¿Continuar?')")
+                        button(type="submit") Eliminar contenido
+                else
+                    form(action=`/admin/denuncias/${d.idDenuncia}/borrar` method="POST" onsubmit="return confirm('¿Borrar el registro de esta denuncia?')")
+                        button(type="submit") Borrar registro
+    else
+        p No hay denuncias en esta lista

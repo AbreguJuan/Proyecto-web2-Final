@@ -568,3 +568,32 @@ form.pedir-derechos {
     margin: 6px 4px 0 0;
     display: inline-block;
 }
+
+/* ===== DENUNCIAS (panel del admin) ===== */
+.filtros {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.denuncia {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px;
+    margin-bottom: 12px;
+    max-width: 700px;
+}
+
+/* Las pendientes se destacan */
+.denuncia.pendiente {
+    border-color: var(--gold);
+}
+
+/* Los botones dentro de la denuncia no usan el estilo de tarjeta */
+.denuncia form {
+    display: inline-block;
+    padding: 0;
+    border: none;
+    background: none;
+    margin: 6px 6px 0 0;
+}

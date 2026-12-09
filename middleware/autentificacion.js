@@ -9,7 +9,7 @@ export async function authMiddleware(req, res, next) {
 
     try {
         const usuarioEncontrado = await Usuario.findByPk(Number(user.id), {
-            attributes: ['idUsuario', 'username', 'firstName', 'lastName']
+            attributes: ['idUsuario', 'username', 'firstName', 'lastName', 'esAdmin'],
         })
 
         if (!usuarioEncontrado) {
@@ -20,7 +20,8 @@ export async function authMiddleware(req, res, next) {
             id: usuarioEncontrado.idUsuario,  
             username: usuarioEncontrado.username,
             firstName: usuarioEncontrado.firstName,
-            lastName: usuarioEncontrado.lastName
+            lastName: usuarioEncontrado.lastName,
+            esAdmin: usuarioEncontrado.esAdmin
         }
 
     } catch (error) {
@@ -28,5 +29,13 @@ export async function authMiddleware(req, res, next) {
         return res.redirect('/ingresar')
     }
 
+    next()
+}
+
+// Deja pasar solo a administradores (se usa después de authMiddleware)
+export function soloAdmin(req, res, next) {
+    if (!res.locals.currentUser || !res.locals.currentUser.esAdmin) {
+        return res.redirect('/publicaciones')
+    }
     next()
 }

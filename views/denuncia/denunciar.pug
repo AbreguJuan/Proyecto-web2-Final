@@ -1,0 +1,21 @@
+extends ../layout.pug
+
+block content
+    include ../alertas.pug
+    +alert(alert)
+    h1 Denunciar #{Objetivo.tipo}
+    p "#{Objetivo.resumen}"
+    //-Después de enviar, el formulario desaparece
+    if !Enviada
+        form(action=Action method="POST")
+            div
+                label Motivo:
+                select(name="motivo", required)
+                    option(value="") Elegí un motivo
+                    each m in Motivos
+                        option(value=m, selected=(m === Motivo)) #{m}
+            div
+                label Detalle (opcional):
+                input(type="text", name="descripcion", maxlength="255", value=Descripcion || '')
+            button(type="submit") Enviar denuncia
+    a(href=`/publicacion/${IdPublicacion}`) Volver a la publicación

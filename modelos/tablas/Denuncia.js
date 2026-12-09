@@ -25,6 +25,11 @@ Denuncia.init(
             type: DataTypes.DATE,
             defaultValue: DataTypes.NOW
         },
+        // Estado de la denuncia: 'pendiente' o 'descartada'
+        estado: {
+            type: DataTypes.STRING(20),
+            defaultValue: 'pendiente'
+        },
         idUsuario: {
             type: DataTypes.INTEGER,
             allowNull: false,

@@ -7,6 +7,8 @@ block content
             a(href=`/publicacion/${Publicacion.idPublicacion}/editar`) Editar
             form(action=`/publicacion/${Publicacion.idPublicacion}/eliminar` method="POST" onsubmit="return confirm('¿Seguro que querés borrar esta publicación?')")
                 button(type="submit") Borrar
+        if currentUser && currentUser.username !== Publicacion.Autor.username
+            a(href=`/publicacion/${Publicacion.idPublicacion}/denunciar`) Denunciar publicación
         div.publicacion-individual
             if Publicacion.Imagens
                 each imagen in Publicacion.Imagens
@@ -68,7 +70,9 @@ block content
                                     span Usuario eliminado
                                     p.censurado [Comentario censurado]
                                 p #{new Date(comentario.createdAt).toLocaleDateString('es-AR')}
-
+                            //-Denunciar: solo comentarios de otros usuarios
+                            if currentUser && autor && currentUser.username !== autor.username
+                                a(href=`/publicacion/${Publicacion.idPublicacion}/comentario/${comentario.idComentario}/denunciar`) Denunciar
                             //-Editar: solo el autor del comentario
                             if currentUser && autor && currentUser.username === autor.username
                                 details

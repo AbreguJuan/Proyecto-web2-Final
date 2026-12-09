@@ -11,6 +11,11 @@ export class Usuario extends Model {
 
 Usuario.init(
     {
+        // Si es true, el usuario puede revisar denuncias. Nunca se carga desde un formulario
+        esAdmin: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
+        },
         idUsuario: {
             type: DataTypes.INTEGER,
             primaryKey: true,

@@ -11,6 +11,7 @@ import coleccionRouter from './routes/coleccion.js'
 import notificacionRouter from './routes/notificacion.js'
 import mensajeRouter from './routes/mensaje.js'
 import imagenRouter from './routes/imagen.js'
+import denunciaRouter from './routes/denuncia.js'
 
 // CONSTANTES
 
@@ -46,6 +47,7 @@ app.use('/', coleccionRouter)
 app.use('/', notificacionRouter)
 app.use('/', mensajeRouter)
 app.use('/', imagenRouter)
+app.use('/', denunciaRouter)
 
 // CONECCION A LA BASE DE DATOS
 connectDataBase()

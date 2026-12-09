@@ -22,6 +22,9 @@ html
                         //-a(href='/notificacion') Notificaciones
                     li  
                         a(href='/mensajes') Mensajes
+                    if currentUser.esAdmin
+                        li
+                            a(href='/admin/denuncias') Denuncias
                     li
                         a(href='/cerrarSesion') Cerrar sesión
                 else

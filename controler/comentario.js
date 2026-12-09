@@ -1,10 +1,12 @@
 import sequelize from '../modelos/config.js'
+//IMPORT TABLAS DE MODELOS
 import { Comentario } from '../modelos/tablas/Comentario.js'
 import { Publicacion } from '../modelos/tablas/Publicacion.js'
 import { PublicacionComentario } from '../modelos/tablas/PublicacionComentarios.js'
 import { Notificaciones } from '../modelos/tablas/Notificaciones.js'
 import { Denuncia } from '../modelos/tablas/Denuncia.js'
-import publicacionRouter from '../routes/publicacion.js'
+//IMPORT SCRIPT DE UTILS
+import { borrarComentarioCompleto } from '../utils/borrado.js'
 
 // Crea un comentario nuevo y lo vincula a la publicación
 export async function postPublicarComentario(req, res) {
@@ -57,31 +59,16 @@ export async function editarComentario(req, res) {
 export async function borrarComentario(req, res) {
     const { id, idComentario } = req.params
     const idUsuario = req.session.Usuario.id
-    // Transacción: se borra todo o nada
-    const t = await sequelize.transaction()
-
     try {
-        const comentario = await Comentario.findByPk(idComentario, { transaction: t })
-        const publicacion = await Publicacion.findByPk(id, { transaction: t })
+        const comentario = await Comentario.findByPk(idComentario)
+        const publicacion = await Publicacion.findByPk(id)
 
         // Permiso: autor del comentario o dueño del post
         const puedeBorrar = comentario && publicacion &&
             (comentario.idUsuario === idUsuario || publicacion.idUsuario === idUsuario)
-
-        if (!puedeBorrar) {
-            await t.rollback()
-            return res.redirect(`/publicacion/${id}`)
-        }
-
-        // Primero lo que apunta al comentario, después el comentario
-        await PublicacionComentario.destroy({ where: { idComentario }, transaction: t })
-        await Notificaciones.destroy({ where: { idComentario }, transaction: t })
-        await Denuncia.destroy({ where: { idComentario }, transaction: t })
-        await comentario.destroy({ transaction: t })
-
-        await t.commit()
+        // Utiliza la siguiente funcion en Utils/Borrado
+        if (puedeBorrar) await borrarComentarioCompleto(comentario.idComentario)
     } catch (error) {
-        await t.rollback()
         console.log(error)
     }
     res.redirect(`/publicacion/${id}`)
