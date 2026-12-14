@@ -3,6 +3,9 @@ import { Mensajes } from '../modelos/tablas/Mensajes.js'
 import { Usuario } from '../modelos/tablas/Usuario.js'
 import { Imagen } from '../modelos/tablas/Imagen.js'
 import { Publicacion } from '../modelos/tablas/Publicacion.js'
+import { Notificaciones } from '../modelos/tablas/Notificaciones.js'
+
+import { notificar, nombreDe } from '../utils/notificaciones.js'
 
 // Datos del usuario que se necesitan en los chats (nunca la contraseña ni el avatar)
 const ATRIBUTOS_USUARIO = ['idUsuario', 'username', 'firstName', 'lastName']
@@ -90,6 +93,12 @@ export async function verConversacion(req, res) {
             { where: { idUsuarioEmisor: otro.idUsuario, idUsuarioReceptor: yo, leido: false } }
         )
 
+        // Los avisos de esta conversación ya no hacen falta: pasan a vistos
+        await Notificaciones.update(
+            { visto: true },
+            { where: { idUsuario: yo, visto: false, enlace: `/mensajes/${encodeURIComponent(otro.username)}` } }
+        )
+
         res.render('mensaje/conversacion', {
             Otro: otro.toJSON(),
             Mensajes: mensajes.map(m => m.toJSON())
@@ -114,6 +123,13 @@ export async function enviarMensaje(req, res) {
                 idUsuarioEmisor: yo,
                 idUsuarioReceptor: otro.idUsuario,
                 chat: texto
+            })
+            // Avisa al destinatario (varios mensajes seguidos dan un solo aviso)
+            const actual = res.locals.currentUser
+            await notificar({
+                idUsuario: otro.idUsuario,
+                descripcion: `${nombreDe(actual)} te envió un mensaje`,
+                enlace: `/mensajes/${encodeURIComponent(actual.username)}`
             })
         }
     } catch (error) {
@@ -197,6 +213,13 @@ export async function pedirDerechos(req, res) {
                 tipo: 'solicitud',
                 estado: 'pendiente',
                 idImagen: imagen.idImagen
+            })
+            // Notifica el pedir derechos
+            const actual = res.locals.currentUser
+            await notificar({
+                idUsuario: autor.idUsuario,
+                descripcion: `${nombreDe(actual)} pidió los derechos de autor de tu imagen "${imagen.titulo}"`,
+                enlace: `/mensajes/${encodeURIComponent(actual.username)}`
             })
         }
         // Va al chat con el autor para que hablen

@@ -10,6 +10,7 @@ import { Etiqueta } from '../modelos/tablas/Etiqueta.js'
 import { Seguidores } from '../modelos/tablas/Seguidores.js'
 //IMPORT SCRIPT DE UTILS
 import { LIMITE_BANEO, VIGENCIA_DIAS, resumenDenuncias } from '../utils/denuncias.js'
+import { notificar } from '../utils/notificaciones.js'
 
 // Motivos entre los que se puede elegir al denunciar
 const MOTIVOS = [
@@ -311,6 +312,15 @@ export async function confirmarDenuncia(req, res) {
         } catch (error) {
             await t.rollback()
             throw error
+        }
+        // Avisa al autor que su contenido fue ocultado, con la explicación del admin
+        const contenido = await modelo.findByPk(denuncia[campo])
+        if (contenido && denuncia.idDenunciado) {
+            const esPost = Boolean(denuncia.idPublicacion)
+            await notificar({
+                idUsuario: denuncia.idDenunciado,
+                descripcion: `Un administrador ocultó tu ${esPost ? 'publicación' : 'comentario'} "${corto(esPost ? contenido.titulo : contenido.comentario)}". Respuesta: ${respuesta}`
+            })
         }
         res.redirect(`/admin/denuncias/${denuncia.idDenuncia}`)
     } catch (error) {

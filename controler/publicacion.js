@@ -20,6 +20,7 @@ import { Mensajes } from '../modelos/tablas/Mensajes.js'
 import { aplicarMarcaDeAgua } from '../utils/marcaAgua.js'
 import { borrarPublicacionCompleta } from '../utils/borrado.js'
 import { tieneDenunciaActiva } from '../utils/denuncias.js'
+import { notificar, nombreDe } from '../utils/notificaciones.js'
 
 //Muestra la publicacion seleccionada (findOne)
 export async function mostrarPublicacion(req, res) {
@@ -255,6 +256,14 @@ export async function postValoracion(req, res) {
         } else {
             // Si no valoró, crea la valoracion
             await Valoracion.create({ idPublicacion, idUsuario, puntuacion: puntuacionInt })
+            // Avisa al autor la primera vez; si cambian el puntaje después, no se repite
+            const actual = res.locals.currentUser
+            await notificar({
+                idUsuario: publicacion.idUsuario,
+                descripcion: `${nombreDe(actual)} valoró tu publicación "${publicacion.titulo}" con ${puntuacionInt} ⭐`,
+                enlace: `/publicacion/${idPublicacion}`,
+                idPublicacion: publicacion.idPublicacion
+            })
         }
         console.log('IDPUBLICACION:', publicacionJson.idPublicacion)
         res.redirect(`/publicacion/${idPublicacion}`)
@@ -316,7 +325,7 @@ export async function deletePublicacion(req, res) {
 
         // Solo el autor borra su publicación
         if (publicacion && publicacion.idUsuario === req.session.Usuario.id
-        && !(await tieneDenunciaActiva('idPublicacion', publicacion.idPublicacion))) {
+            && !(await tieneDenunciaActiva('idPublicacion', publicacion.idPublicacion))) {
             // Utiliza la siguiente funcion en Utils/Borrado
             await borrarPublicacionCompleta(publicacion.idPublicacion)
         }

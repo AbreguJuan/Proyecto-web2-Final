@@ -8,6 +8,7 @@ import { Denuncia } from '../modelos/tablas/Denuncia.js'
 //IMPORT SCRIPT DE UTILS
 import { borrarComentarioCompleto } from '../utils/borrado.js'
 import { tieneDenunciaActiva } from '../utils/denuncias.js'
+import { notificar, nombreDe } from '../utils/notificaciones.js'
 
 // Crea un comentario nuevo y lo vincula a la publicación
 export async function postPublicarComentario(req, res) {
@@ -32,6 +33,18 @@ export async function postPublicarComentario(req, res) {
 
         // Vincula el comentario con la publicación (tabla intermedia)
         await publicacion.addComentario(comentarioCreado)
+
+        // Avisa al autor del post (si el que comenta no es él mismo)
+        if (publicacion.idUsuario !== idUsuario) {
+            const actual = res.locals.currentUser
+            await notificar({
+                idUsuario: publicacion.idUsuario,
+                descripcion: `${nombreDe(actual)} comentó tu publicación "${publicacion.titulo}"`,
+                enlace: `/publicacion/${idPublicacion}`,
+                idPublicacion: publicacion.idPublicacion,
+                idComentario: comentarioCreado.idComentario
+            })
+        }
 
         res.redirect(`/publicacion/${idPublicacion}`)
     } catch (error) {

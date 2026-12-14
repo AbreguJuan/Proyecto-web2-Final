@@ -8,6 +8,8 @@ import { Comentario } from '../modelos/tablas/Comentario.js'
 import { MeGusta } from '../modelos/tablas/MeGusta.js'
 import { Seguidores } from '../modelos/tablas/Seguidores.js'
 
+import { notificar, nombreDe } from '../utils/notificaciones.js'
+
 export async function mostrarUsuarios(req, res) {
     try {
         const usuario = await Usuario.findByPk(res.locals.currentUser.id)
@@ -105,6 +107,13 @@ export async function seguirUsuario(req, res) {
         } else {
             // Si no lo sigue, lo sigue
             await Seguidores.create({ idUsuario, idUsuarioSeguido })
+            // Avisa al usuario seguido
+            const actual = res.locals.currentUser
+            await notificar({
+                idUsuario: idUsuarioSeguido,
+                descripcion: `${nombreDe(actual)} empezó a seguirte`,
+                enlace: `/usuario/${encodeURIComponent(actual.username)}`
+            })
         }
 
         res.redirect(`/usuario/${req.params.username}`)

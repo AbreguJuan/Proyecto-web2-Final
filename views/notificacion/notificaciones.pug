@@ -1,0 +1,25 @@
+extends ../layout.pug
+
+block content
+    h1 Notificaciones
+    if Lista && Lista.length > 0
+        div.acciones
+            form(action="/notificaciones/marcar-todas" method="POST")
+                button(type="submit") Marcar todas como vistas
+            form(action="/notificaciones/borrar-vistas" method="POST" onsubmit="return confirm('¿Borrar todas las notificaciones vistas?')")
+                button(type="submit") Borrar las vistas
+        each n in Lista
+            div.notificacion(class=(n.visto ? 'vista' : 'nueva'))
+                //-Con enlace, el texto es un link; sin enlace, es solo texto
+                if n.enlace
+                    a(href=`/notificaciones/${n.idNotificacion}/abrir`) #{n.descripcion}
+                else
+                    span #{n.descripcion}
+                small #{new Date(n.createdAt).toLocaleString('es-AR')}
+                if !n.visto
+                    form(action=`/notificaciones/${n.idNotificacion}/vista` method="POST")
+                        button(type="submit") Marcar como vista
+                form(action=`/notificaciones/${n.idNotificacion}/borrar` method="POST")
+                    button(type="submit") Borrar
+    else
+        p No tenés notificaciones

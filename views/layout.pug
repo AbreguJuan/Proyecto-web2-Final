@@ -18,8 +18,10 @@ html
                         a(href='/etiquetas') Etiquetas
                     li  
                         //-a(href='/coleccion') Colecciones 
-                    li  
-                        //-a(href='/notificacion') Notificaciones
+                    li
+                        a(href='/notificaciones') Notificaciones
+                            if noVistas > 0
+                                span.contador  (#{noVistas})
                     li  
                         a(href='/mensajes') Mensajes
                     if currentUser.esAdmin

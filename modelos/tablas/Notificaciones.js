@@ -47,8 +47,13 @@ Notificaciones.init(
             }
         },
         descripcion: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: false
+        },
+        // A dónde lleva la notificación al tocarla
+        enlace: {
+            type: DataTypes.STRING,
+            allowNull: true
         },
         fecha: {
             type: DataTypes.DATE,

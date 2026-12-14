@@ -1,4 +1,5 @@
 import { Usuario } from "../modelos/tablas/Usuario.js"
+import { Notificaciones } from '../modelos/tablas/Notificaciones.js'
 
 export async function authMiddleware(req, res, next) {
     console.log('authMiddleware:', req.method, req.path)
@@ -17,12 +18,17 @@ export async function authMiddleware(req, res, next) {
         }
 
         res.locals.currentUser = {
-            id: usuarioEncontrado.idUsuario,  
+            id: usuarioEncontrado.idUsuario,
             username: usuarioEncontrado.username,
             firstName: usuarioEncontrado.firstName,
             lastName: usuarioEncontrado.lastName,
             esAdmin: usuarioEncontrado.esAdmin
         }
+
+        // Cantidad de notificaciones sin ver, para el contador del menú
+        res.locals.noVistas = await Notificaciones.count({
+            where: { idUsuario: usuarioEncontrado.idUsuario, visto: false }
+        })
 
     } catch (error) {
         console.error('error al autenticar usuario: ', error)
