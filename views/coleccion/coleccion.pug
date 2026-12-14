@@ -1,5 +1,51 @@
 extends ../layout.pug
 
 block content
-    h1 Colección
-    p Bienvenido a la página de colecciones. Aquí podrás explorar tus colecciones, gestionar tus items y conectarte con otros usuarios a través de contenido interesante. ¡Disfruta navegando por nuestras colecciones y participa en la comunidad!
+    h1 #{Coleccion.nombre || Coleccion.descripcion}
+    if Coleccion.nombre && Coleccion.descripcion
+        p #{Coleccion.descripcion}
+    p Colección de 
+        a(href=`/usuario/${Duenio.username}/colecciones`) #{Duenio.firstName || Duenio.username}
+    //-Editar y borrar: solo el dueño
+    if EsDuenio
+        div.acciones
+            a.enlace-boton(href=`/coleccion/${Coleccion.idColeccion}/editar`) Editar
+            form(action=`/coleccion/${Coleccion.idColeccion}/eliminar` method="POST" onsubmit="return confirm('¿Borrar esta colección? Las publicaciones e imágenes no se borran.')")
+                button(type="submit") Borrar colección
+
+    h2 Publicaciones
+    if Publicaciones.length > 0
+        div.grilla
+            each post in Publicaciones
+                div.publicacion
+                    //-Se muestra la primera imagen del post
+                    if post.Imagens.length > 0
+                        a(href=`/publicacion/${post.idPublicacion}`)
+                            img(src=post.Imagens[0].src, class=(post.Imagens[0].copyright ? 'protegida' : ''))
+                    div.publicacion-body
+                        a(href=`/publicacion/${post.idPublicacion}`)
+                            h2 #{post.titulo}
+                        a(href=`/usuario/${post.Autor.username}`) #{post.Autor.firstName || post.Autor.username}
+                        div.etiquetas
+                            each etiqueta in post.Etiqueta
+                                span.etiqueta #{etiqueta.etiqueta}
+                        if EsDuenio
+                            form.quitar(action=`/coleccion/${Coleccion.idColeccion}/quitar/publicacion/${post.idPublicacion}` method="POST")
+                                button(type="submit") Quitar de la colección
+    else
+        p No hay publicaciones guardadas
+
+    h2 Imágenes
+    if Imagenes.length > 0
+        div.grilla
+            each imagen in Imagenes
+                div.publicacion
+                    a(href=`/imagen/${imagen.idImagen}`)
+                        img(src=imagen.src, class=(imagen.copyright ? 'protegida' : ''))
+                    div.publicacion-body
+                        p #{imagen.titulo}
+                        if EsDuenio
+                            form.quitar(action=`/coleccion/${Coleccion.idColeccion}/quitar/imagen/${imagen.idImagen}` method="POST")
+                                button(type="submit") Quitar de la colección
+    else
+        p No hay imágenes guardadas

@@ -1,10 +1,35 @@
-import { Router } from "express"
+import { Router } from 'express'
+import {
+    listarColecciones, 
+    verColeccion, 
+    getCrearColeccion, 
+    postCrearColeccion,
+    getEditarColeccion, 
+    postEditarColeccion, 
+    eliminarColeccion,
+    getGuardar, 
+    postGuardar, 
+    quitarItem
+} from '../controler/coleccion.js'
+import { authMiddleware } from '../middleware/autentificacion.js'
 
 const coleccionRouter = Router()
 
-//Coleccion
-coleccionRouter.get('/coleccion', (req, res) => {
-    res.render('coleccion/coleccion')
-})
+// Listas de colecciones (las propias, o las de otro usuario)
+coleccionRouter.get('/colecciones', authMiddleware, listarColecciones)
+coleccionRouter.get('/usuario/:username/colecciones', authMiddleware, listarColecciones)
+// Crear
+coleccionRouter.get('/colecciones/nueva', authMiddleware, getCrearColeccion)
+coleccionRouter.post('/colecciones/nueva', authMiddleware, postCrearColeccion)
+// Guardar una publicación o imagen en una colección
+coleccionRouter.get('/coleccion/guardar/:tipo/:id', authMiddleware, getGuardar)
+coleccionRouter.post('/coleccion/guardar/:tipo/:id', authMiddleware, postGuardar)
+// Ver, editar y borrar una colección
+coleccionRouter.get('/coleccion/:id', authMiddleware, verColeccion)
+coleccionRouter.get('/coleccion/:id/editar', authMiddleware, getEditarColeccion)
+coleccionRouter.post('/coleccion/:id/editar', authMiddleware, postEditarColeccion)
+coleccionRouter.post('/coleccion/:id/eliminar', authMiddleware, eliminarColeccion)
+// Sacar un elemento de la colección
+coleccionRouter.post('/coleccion/:id/quitar/:tipo/:idItem', authMiddleware, quitarItem)
 
 export default coleccionRouter

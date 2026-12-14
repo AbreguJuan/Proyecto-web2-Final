@@ -16,8 +16,6 @@ html
                         a(href='/usuarios') Usuarios
                     li
                         a(href='/etiquetas') Etiquetas
-                    li  
-                        //-a(href='/coleccion') Colecciones 
                     li
                         a(href='/notificaciones') Notificaciones
                             if noVistas > 0
@@ -27,6 +25,9 @@ html
                     if currentUser.esAdmin
                         li
                             a(href='/admin/denunciados') Denunciados
+                    li
+                        a(href='/colecciones') Colecciones
+                    
                     li
                         a(href='/cerrarSesion') Cerrar sesión
                 else

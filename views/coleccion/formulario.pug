@@ -1,0 +1,15 @@
+extends ../layout.pug
+
+block content
+    include ../alertas.pug
+    +alert(alert)
+    h1 #{Titulo}
+    form(action=Action method="POST")
+        div
+            label Nombre:
+            input(type="text", name="nombre", maxlength="80", value=Coleccion.nombre || '', required)
+        div
+            label Descripción (opcional):
+            input(type="text", name="descripcion", maxlength="255", value=Coleccion.descripcion || '')
+        button(type="submit") Guardar
+    a(href=Cancelar) Cancelar

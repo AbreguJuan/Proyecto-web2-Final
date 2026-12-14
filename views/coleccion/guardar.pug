@@ -1,0 +1,18 @@
+extends ../layout.pug
+
+block content
+    h1 Guardar en una colección
+    p #{Item.tipo === 'publicacion' ? 'Publicación' : 'Imagen'}: "#{Item.titulo}"
+    if Colecciones && Colecciones.length > 0
+        form(action=`/coleccion/guardar/${Item.tipo}/${Item.id}` method="POST")
+            div
+                label Colección:
+                select(name="idColeccion", required)
+                    each c in Colecciones
+                        option(value=c.idColeccion) #{c.nombre || c.descripcion}
+            button(type="submit") Guardar
+    else
+        p Todavía no tenés colecciones.
+        a.enlace-boton(href="/colecciones/nueva") Crear una colección
+    p
+        a(href=Item.volver) Volver

@@ -676,3 +676,45 @@ textarea:focus {
     background: none;
     margin: 4px 6px 0 0;
 }
+
+/* ===== COLECCIONES ===== */
+.lista-colecciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.coleccion-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    padding: 16px;
+    transition: border-color 0.2s;
+}
+
+.coleccion-card:hover {
+    border-color: var(--gold);
+}
+
+/* Link con aspecto de botón */
+.enlace-boton {
+    display: inline-block;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 8px 18px;
+    font-size: 13px;
+    margin: 0 6px 12px 0;
+}
+
+.enlace-boton:hover {
+    background-color: var(--gold);
+    color: #000;
+}
+
+/* Botón "Quitar de la colección" dentro de una tarjeta */
+form.quitar {
+    padding: 0;
+    border: none;
+    background: none;
+    margin: 8px 0 0 0;
+}

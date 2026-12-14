@@ -33,6 +33,8 @@ block content
             else
                 form.pedir-derechos(action=`/imagen/${Imagen.idImagen}/pedir-derechos` method="POST")
                     button(type="submit") Pedir derechos de autor
-
+    //-Coleccion
+    p
+        a(href=`/coleccion/guardar/imagen/${Imagen.idImagen}`) Guardar en una colección
     p
         a(href=`/publicacion/${idPublicacion}`) Volver a la publicación

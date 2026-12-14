@@ -70,6 +70,8 @@ block content
                                     span Usuario eliminado
                                     p.censurado [Comentario censurado]
                                 p #{new Date(comentario.createdAt).toLocaleDateString('es-AR')}
+                            //-Coleccion
+                            a(href=`/coleccion/guardar/publicacion/${Publicacion.idPublicacion}`) Guardar en una colección
                             //-Denunciar: solo comentarios de otros usuarios
                             if currentUser && autor && currentUser.username !== autor.username
                                 a(href=`/publicacion/${Publicacion.idPublicacion}/comentario/${comentario.idComentario}/denunciar`) Denunciar

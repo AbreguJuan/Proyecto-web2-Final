@@ -1,0 +1,17 @@
+extends ../layout.pug
+
+block content
+    h1 #{EsDuenio ? 'Mis colecciones' : 'Colecciones de ' + (Duenio.firstName || Duenio.username)}
+    if EsDuenio
+        a.enlace-boton(href="/colecciones/nueva") Nueva colección
+    if Colecciones && Colecciones.length > 0
+        div.lista-colecciones
+            each c in Colecciones
+                div.coleccion-card
+                    a(href=`/coleccion/${c.idColeccion}`)
+                        h2 #{c.nombre || c.descripcion}
+                    if c.nombre && c.descripcion
+                        p #{c.descripcion}
+                    p #{c.cantPublicaciones} publicaciones · #{c.cantImagenes} imágenes
+    else
+        p #{EsDuenio ? 'Todavía no creaste ninguna colección.' : 'Este usuario no tiene colecciones.'}

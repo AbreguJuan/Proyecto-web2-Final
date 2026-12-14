@@ -12,6 +12,7 @@ import { ImagenesPublicacion } from '../modelos/tablas/ImagenesPublicacion.js'
 import { PublicacionEtiqueta } from '../modelos/tablas/PublicacionEtiqueta.js'
 import { PublicacionComentario } from '../modelos/tablas/PublicacionComentarios.js'
 import { ColeccionPublicaciones } from '../modelos/tablas/ColeccionPublicaciones.js'
+import ColeccionImagenes from '../modelos/tablas/ColeccionImagen.js'
 
 // Borra una publicación de verdad y todo lo que depende de ella. Devuelve false si no existe
 export async function borrarPublicacionCompleta(idPublicacion) {
@@ -48,6 +49,8 @@ export async function borrarPublicacionCompleta(idPublicacion) {
         await PublicacionEtiqueta.destroy({ where: { idPublicacion }, transaction: t })
         await PublicacionComentario.destroy({ where: { idPublicacion }, transaction: t })
         await ColeccionPublicaciones.destroy({ where: { idPublicacion }, transaction: t })
+        // Imágenes guardadas en colecciones: se sacan antes de borrar la imagen
+        await ColeccionImagenes.destroy({ where: { idImagen: idsImagenes }, transaction: t })
 
         // 3. Comentarios e imágenes del post, y por último la publicación
         await Comentario.destroy({ where: { idComentario: idsComentarios }, transaction: t })
