@@ -39,6 +39,7 @@ export async function postPublicarComentario(req, res) {
             const actual = res.locals.currentUser
             await notificar({
                 idUsuario: publicacion.idUsuario,
+                tipo: 'Comentario',
                 descripcion: `${nombreDe(actual)} comentó tu publicación "${publicacion.titulo}"`,
                 enlace: `/publicacion/${idPublicacion}`,
                 idPublicacion: publicacion.idPublicacion,

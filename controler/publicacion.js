@@ -328,6 +328,7 @@ export async function postValoracion(req, res) {
         const actual = res.locals.currentUser
         await notificar({
             idUsuario: publicacion.idUsuario,
+            tipo: 'Valoración',
             descripcion: `${nombreDe(actual)} valoró tu publicación "${publicacion.titulo}" con ${puntuacionInt} ⭐`,
             enlace: `/publicacion/${idPublicacion}`,
             idPublicacion: publicacion.idPublicacion

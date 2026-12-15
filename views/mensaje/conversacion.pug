@@ -2,6 +2,8 @@ extends ../layout.pug
 
 block content
     h1 Chat con #{Otro.firstName || Otro.username}
+    p
+        a(href=`/usuario/${Otro.username}`) Ver perfil de #{Otro.firstName || Otro.username}
     div.chat
         if Mensajes && Mensajes.length > 0
             each m in Mensajes
@@ -9,6 +11,7 @@ block content
                 - const mio = m.idUsuarioEmisor === currentUser.id
                 - const nombreEmisor = mio ? (currentUser.firstName || currentUser.username) : (Otro.firstName || Otro.username)
                 - const nombreReceptor = mio ? (Otro.firstName || Otro.username) : (currentUser.firstName || currentUser.username)
+                - const usernameEmisor = mio ? currentUser.username : Otro.username
 
                 if m.eliminado
                     //-Mensaje borrado: aviso del sistema en el mismo lugar
@@ -18,7 +21,9 @@ block content
                 else if m.tipo === 'solicitud'
                     //-Solicitud de derechos de autor
                     div.mensaje-sistema.solicitud
-                        p © #{nombreEmisor} le pidió los derechos de autor a #{nombreReceptor}
+                        p © #{nombreEmisor} marcó "Me interesa" en una imagen de #{nombreReceptor}
+                        p Perfil del interesado: 
+                            a(href=`/usuario/${usernameEmisor}`) #{nombreEmisor}
                         if m.Imagen
                             p Imagen:
                                 a(href=`/imagen/${m.idImagen}`)  #{m.Imagen.titulo}

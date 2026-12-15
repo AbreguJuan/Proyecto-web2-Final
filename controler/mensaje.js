@@ -128,6 +128,7 @@ export async function enviarMensaje(req, res) {
             const actual = res.locals.currentUser
             await notificar({
                 idUsuario: otro.idUsuario,
+                tipo: 'Mensaje',
                 descripcion: `${nombreDe(actual)} te envió un mensaje`,
                 enlace: `/mensajes/${encodeURIComponent(actual.username)}`
             })
@@ -218,7 +219,8 @@ export async function pedirDerechos(req, res) {
             const actual = res.locals.currentUser
             await notificar({
                 idUsuario: autor.idUsuario,
-                descripcion: `${nombreDe(actual)} pidió los derechos de autor de tu imagen "${imagen.titulo}"`,
+                tipo: 'Me interesa',
+                descripcion: `${nombreDe(actual)} marcó "Me interesa" en tu imagen "${imagen.titulo}"`,
                 enlace: `/mensajes/${encodeURIComponent(actual.username)}`
             })
         }

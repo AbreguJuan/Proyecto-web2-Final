@@ -46,6 +46,12 @@ Notificaciones.init(
                 key: 'idSeguidor'
             }
         },
+        // Tipo de evento: Comentario, Valoración, Me interesa, Nuevo seguidor, Mensaje, Denuncia
+        tipo: {
+            type: DataTypes.STRING(30),
+            allowNull: false,
+            defaultValue: 'General'
+        },
         descripcion: {
             type: DataTypes.TEXT,
             allowNull: false

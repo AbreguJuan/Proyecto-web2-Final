@@ -319,6 +319,7 @@ export async function confirmarDenuncia(req, res) {
             const esPost = Boolean(denuncia.idPublicacion)
             await notificar({
                 idUsuario: denuncia.idDenunciado,
+                tipo: 'Denuncia',
                 descripcion: `Un administrador ocultó tu ${esPost ? 'publicación' : 'comentario'} "${corto(esPost ? contenido.titulo : contenido.comentario)}". Respuesta: ${respuesta}`
             })
         }

@@ -19,8 +19,7 @@ block content
                         else
                             img(src=imagen.src, class=(imagen.copyright ? 'protegida' : ''))
                         if imagen.copyright
-                            p.aviso-copyright © Esta imagen tiene copyright de #{Publicacion.Autor.firstName || Publicacion.Autor.username}
-                        //-Pedir derechos: solo imágenes protegidas y usuarios que no son el autor
+                            p Ya marcaste "Me interesa" en esta imagen. Esperá la respuesta del autor.                        //-Pedir derechos: solo imágenes protegidas y usuarios que no son el autor
                         if currentUser && currentUser.username !== Publicacion.Autor.username && (imagen.copyright || imagen.watermark)
                             if imagen.solicitud === 'cedida'
                                 p.aviso-copyright El autor te cedió los derechos de esta imagen
@@ -29,7 +28,7 @@ block content
                                 a(href=`/mensajes/${Publicacion.Autor.username}`) Ver chat
                             else
                                 form.pedir-derechos(action=`/imagen/${imagen.idImagen}/pedir-derechos` method="POST")
-                                    button(type="submit") Pedir derechos de autor
+                                    button(type="submit") Me interesa
             div.publicacion-individual-body
                 h2 #{Publicacion.titulo}
                 h3 #{Publicacion.contenido}

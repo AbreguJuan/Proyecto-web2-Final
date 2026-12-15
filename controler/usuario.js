@@ -111,6 +111,7 @@ export async function seguirUsuario(req, res) {
             const actual = res.locals.currentUser
             await notificar({
                 idUsuario: idUsuarioSeguido,
+                tipo: 'Nuevo seguidor',
                 descripcion: `${nombreDe(actual)} empezó a seguirte`,
                 enlace: `/usuario/${encodeURIComponent(actual.username)}`
             })

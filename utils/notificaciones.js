@@ -6,8 +6,7 @@ export function nombreDe(usuario) {
 }
 
 // Crea una notificación. Nunca lanza error: si falla, no debe romper la acción principal
-export async function notificar({ idUsuario, descripcion, enlace = null, idPublicacion = null, idComentario = null }) {
-    try {
+export async function notificar({ idUsuario, descripcion, tipo = 'General', enlace = null, idPublicacion = null, idComentario = null }) {    try {
         if (!idUsuario) return
 
         // Si ya hay una igual sin ver, no se repite (evita spam de mensajes o de seguir y dejar de seguir)
@@ -17,8 +16,7 @@ export async function notificar({ idUsuario, descripcion, enlace = null, idPubli
         })
         if (repetida) return
 
-        await Notificaciones.create({ idUsuario, descripcion, enlace, idPublicacion, idComentario })
-    } catch (error) {
+        await Notificaciones.create({ idUsuario, descripcion, tipo, enlace, idPublicacion, idComentario })    } catch (error) {
         console.log('No se pudo crear la notificación:', error)
     }
 }
