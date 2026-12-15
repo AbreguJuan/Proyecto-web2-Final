@@ -7,7 +7,6 @@ import Imagen from "./tablas/Imagen.js";
 import Etiqueta from "./tablas/Etiqueta.js";
 import Comentario from "./tablas/Comentario.js";
 import PublicacionComentario from "./tablas/PublicacionComentarios.js";
-import MeGusta from "./tablas/MeGusta.js";
 import PublicacionEtiqueta from "./tablas/PublicacionEtiqueta.js";
 import ImagenesPublicacion from "./tablas/ImagenesPublicacion.js";
 import Denuncia from "./tablas/Denuncia.js";
@@ -18,6 +17,7 @@ import ColeccionPublicaciones from "./tablas/ColeccionPublicaciones.js";
 import ColeccionImagenes from "./tablas/ColeccionImagen.js";
 import Mensajes from "./tablas/Mensajes.js";
 import Valoracion from "./tablas/Valoracion.js";
+import { aplicarRestricciones } from './restricciones.js'
 
 //Relaciones entre modelos
 
@@ -74,20 +74,6 @@ Usuario.hasMany(Comentario, {
 Comentario.belongsTo(Usuario, {
     foreignKey: 'idUsuario',
     as: 'AutorDelComentario'
-})
-
-//Publicacion tiene muchos me gusta y varios me gusta pueden pertenecer a varias publicaciones
-Publicacion.belongsToMany(Usuario, { 
-    through: 'MeGusta',
-    foreignKey: 'idPublicacion',
-    otherKey: 'idUsuario',
-    as: 'MeGustasUsuario'
-})
-Usuario.belongsToMany(Publicacion, { 
-    through: 'MeGusta',
-    foreignKey: 'idUsuario',
-    otherKey: 'idPublicacion',
-    as: 'MeGustasPublicacion'
 })
 
 //Publicacion puede recibir muchas denuncia y cada denuncia pertenece a un publicacion o usuario o comentario
@@ -232,6 +218,7 @@ export async function connectDataBase() {
 
         await sequelize.sync({ alter: true }); //Sincroniza los modelos con la base de datos
         console.log('Modelos sincronizados con la base de datos.');
+        await aplicarRestricciones(); // únicas y CHECK (modelos/restricciones.sql)
     } catch (error) {
         console.error('Error al conectar a la base de datos:', error);
         throw error

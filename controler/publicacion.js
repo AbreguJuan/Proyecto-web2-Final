@@ -6,7 +6,6 @@ import { Publicacion } from '../modelos/tablas/Publicacion.js'
 import { Imagen } from '../modelos/tablas/Imagen.js'
 import { Etiqueta } from '../modelos/tablas/Etiqueta.js'
 import { Comentario } from '../modelos/tablas/Comentario.js'
-import { MeGusta } from '../modelos/tablas/MeGusta.js'
 import { Valoracion } from '../modelos/tablas/Valoracion.js'
 import { Seguidores } from '../modelos/tablas/Seguidores.js'
 import { Notificaciones } from '../modelos/tablas/Notificaciones.js'
@@ -49,11 +48,6 @@ export async function mostrarPublicacion(req, res) {
             return res.redirect('/publicacion')
         }
 
-        // Me gustas por separado
-        const meGustas = await MeGusta.findAll({
-            where: { idPublicacion }
-        })
-
         const publicacionJson = publicacion.toJSON()
 
         // Un visitante sin sesión solo puede ver publicaciones públicas
@@ -92,10 +86,7 @@ export async function mostrarPublicacion(req, res) {
             })
             if (favoritos) publicacionJson.esFavorita = await favoritos.hasPublicacion(publicacionJson.idPublicacion)
         }
-
-        publicacionJson.MeGustas = meGustas
-
-
+    
         res.render('publicacion/mostrarPublicacion', { Publicacion: publicacionJson })
     } catch (error) {
         console.log(error)
@@ -122,10 +113,6 @@ export async function mostrarPublicaciones(req, res) {
                 ...img,
                 src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
             }))
-            // Me gustas por separado para cada publicacion
-            postJson.MeGustas = await MeGusta.findAll({
-                where: { idPublicacion: postJson.idPublicacion }
-            })
             postJson.Valoraciones = await Valoracion.findAll({
                 where: { idPublicacion: postJson.idPublicacion }
             })

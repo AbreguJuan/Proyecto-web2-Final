@@ -6,7 +6,6 @@ import { Comentario } from '../modelos/tablas/Comentario.js'
 import { Mensajes } from '../modelos/tablas/Mensajes.js'
 import { Notificaciones } from '../modelos/tablas/Notificaciones.js'
 import { Denuncia } from '../modelos/tablas/Denuncia.js'
-import { MeGusta } from '../modelos/tablas/MeGusta.js'
 import { Valoracion } from '../modelos/tablas/Valoracion.js'
 import { ImagenesPublicacion } from '../modelos/tablas/ImagenesPublicacion.js'
 import { PublicacionEtiqueta } from '../modelos/tablas/PublicacionEtiqueta.js'
@@ -40,7 +39,6 @@ export async function borrarPublicacionCompleta(idPublicacion) {
         await Notificaciones.destroy({ where: { [Op.or]: [{ idPublicacion }, { idComentario: idsComentarios }] }, transaction: t })
         await Denuncia.destroy({ where: { [Op.or]: [{ idPublicacion }, { idComentario: idsComentarios }] }, transaction: t })
         await Valoracion.destroy({ where: { idPublicacion }, transaction: t })
-        await MeGusta.destroy({ where: { idPublicacion }, transaction: t })
         // Los mensajes que tenían una de estas imágenes quedan, pero sin el adjunto
         await Mensajes.update({ idImagen: null }, { where: { idImagen: idsImagenes }, transaction: t })
 

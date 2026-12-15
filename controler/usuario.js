@@ -5,7 +5,6 @@ import { Publicacion } from '../modelos/tablas/Publicacion.js'
 import { Imagen } from '../modelos/tablas/Imagen.js'
 import { Etiqueta } from '../modelos/tablas/Etiqueta.js'
 import { Comentario } from '../modelos/tablas/Comentario.js'
-import { MeGusta } from '../modelos/tablas/MeGusta.js'
 import { Seguidores } from '../modelos/tablas/Seguidores.js'
 
 import { notificar, nombreDe } from '../utils/notificaciones.js'
@@ -75,7 +74,6 @@ export async function perfilUsuario(req, res) {
                     ...img,
                     src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
                 }))
-                post.MeGustas = await MeGusta.findAll({ where: { idPublicacion: post.idPublicacion } })
                 post.Autor = usuarioJson
                 return post
             }))
