@@ -67,17 +67,21 @@ block content
                                     span.etiqueta #{etiqueta.etiqueta}
                         a(href=`/usuario/${post.Autor.username}`) #{post.Autor.firstName || post.Autor.username}
                         div.megusta
-                            form(action=`/publicacion/${post.idPublicacion}/valoracion` method="POST")
-                                select(name="puntuacion")
-                                    option(value="1") ⭐
-                                    option(value="2") ⭐⭐
-                                    option(value="3") ⭐⭐⭐
-                                    option(value="4") ⭐⭐⭐⭐
-                                    option(value="5") ⭐⭐⭐⭐⭐
-                                button(type="submit") Valorar
                             - const vals = post.Valoracions || []
+                            - const miVoto = currentUser ? vals.find(v => v.idUsuario === currentUser.id) : null
+                            if currentUser && currentUser.username !== post.Autor.username
+                                if miVoto
+                                    p Tu valoración: #{'⭐'.repeat(miVoto.puntuacion)}
+                                else
+                                    form(action=`/publicacion/${post.idPublicacion}/valoracion` method="POST")
+                                        select(name="puntuacion")
+                                            option(value="1") ⭐
+                                            option(value="2") ⭐⭐
+                                            option(value="3") ⭐⭐⭐
+                                            option(value="4") ⭐⭐⭐⭐
+                                            option(value="5") ⭐⭐⭐⭐⭐
+                                        button(type="submit") Valorar
                             p Promedio: #{vals.length ? (vals.reduce((a, b) => a + b.puntuacion, 0) / vals.length).toFixed(1) : '-'} ⭐ (#{vals.length} #{vals.length === 1 ? 'valoración' : 'valoraciones'})
-                        a(href=`/publicacion/${post.idPublicacion}`) Comentarios (#{post.Comentarios ? post.Comentarios.length : 0})
                         if currentUser && currentUser.username === post.Autor.username
                             a(href=`/publicacion/${post.idPublicacion}/editar`) Editar
         else

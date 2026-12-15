@@ -281,48 +281,44 @@ export async function buscarPublicaciones(req, res) {
         res.redirect('/publicaciones')
     }
 }
-//Dejar una valorizacion a la publicacion de 1 a 5 estrellas (MeGusta)
+// Valorar una publicación de 1 a 5 estrellas. Solo se puede UNA vez y no se puede cambiar (TP)
 export async function postValoracion(req, res) {
-    console.log('PARAMS:', req.params)
-    console.log('ID:', req.params.id)
     const idPublicacion = req.params.id
     const idUsuario = req.session.Usuario.id
-    const { puntuacion } = req.body
-    const puntuacionInt = parseInt(puntuacion) //Lo convierto a numero
+    const puntuacionInt = parseInt(req.body.puntuacion) // viene como texto, lo paso a número
 
     try {
         const publicacion = await Publicacion.findByPk(idPublicacion)
-
         if (!publicacion) {
-            return res.redirect('/publicacion')
+            return res.redirect('/publicaciones')
         }
 
-        // No puede valorar su propia publicacion
+        // Validación en el servidor: tiene que ser un entero entre 1 y 5
+        if (!Number.isInteger(puntuacionInt) || puntuacionInt < 1 || puntuacionInt > 5) {
+            return res.redirect(`/publicacion/${idPublicacion}`)
+        }
+
+        // El autor no puede valorar su propia publicación
         if (publicacion.idUsuario === idUsuario) {
             return res.redirect(`/publicacion/${idPublicacion}`)
         }
 
-        // Verificar si ya valoró
-        const valoracionExistente = await Valoracion.findOne({
-            where: { idPublicacion, idUsuario }
+        // Si ya valoró, no se hace nada: el voto es definitivo
+        const yaVoto = await Valoracion.findOne({ where: { idPublicacion, idUsuario } })
+        if (yaVoto) {
+            return res.redirect(`/publicacion/${idPublicacion}`)
+        }
+
+        // Primera vez: guarda el voto y avisa al autor
+        await Valoracion.create({ idPublicacion, idUsuario, puntuacion: puntuacionInt })
+        const actual = res.locals.currentUser
+        await notificar({
+            idUsuario: publicacion.idUsuario,
+            descripcion: `${nombreDe(actual)} valoró tu publicación "${publicacion.titulo}" con ${puntuacionInt} ⭐`,
+            enlace: `/publicacion/${idPublicacion}`,
+            idPublicacion: publicacion.idPublicacion
         })
 
-        if (valoracionExistente) {
-            // Si ya valoró, actualiza la puntuacion
-            await valoracionExistente.update({ puntuacion: puntuacionInt })
-        } else {
-            // Si no valoró, crea la valoracion
-            await Valoracion.create({ idPublicacion, idUsuario, puntuacion: puntuacionInt })
-            // Avisa al autor la primera vez; si cambian el puntaje después, no se repite
-            const actual = res.locals.currentUser
-            await notificar({
-                idUsuario: publicacion.idUsuario,
-                descripcion: `${nombreDe(actual)} valoró tu publicación "${publicacion.titulo}" con ${puntuacionInt} ⭐`,
-                enlace: `/publicacion/${idPublicacion}`,
-                idPublicacion: publicacion.idPublicacion
-            })
-        }
-        console.log('IDPUBLICACION:', publicacionJson.idPublicacion)
         res.redirect(`/publicacion/${idPublicacion}`)
     } catch (error) {
         console.log(error)
