@@ -143,28 +143,32 @@ export async function getCrearPublicacion(req, res) {
 }
 // Crea una publicación con sus imágenes (con marca de agua si el autor lo pide) y etiquetas
 export const postCrearPublicacion = async (req, res) => {
-    const { titulo, contenido, etiqueta, marcaAgua, copyright } = req.body
+    const { titulo, contenido, etiqueta } = req.body
     const idUsuario = req.session.Usuario.id
     const imagenes = req.body.imgs || []
     // Tipos de imagen sobre los que se puede grabar la marca de agua
     const TIPOS_VALIDOS = ['data:image/png;base64', 'data:image/jpeg;base64', 'data:image/webp;base64']
-    // El copyright obliga a la marca de agua: sin ella, la imagen visible sería la original
-    const protegida = Boolean(marcaAgua || copyright)
+    const LICENCIAS = ['libre', 'marca', 'copyright']
+    // Licencia de cada imagen; si llega algo raro, queda "libre"
+    const licenciaDe = (img) => LICENCIAS.includes(img.licencia) ? img.licencia : 'libre'
 
     try {
-        // Si pidió protección, todas las imágenes tienen que ser de un tipo soportado
-        if (protegida && imagenes.some(img => !TIPOS_VALIDOS.includes(img.src.split(',')[0]))) {
+        // Las imágenes protegidas tienen que ser de un tipo soportado
+        if (imagenes.some(img => licenciaDe(img) !== 'libre' && !TIPOS_VALIDOS.includes(img.src.split(',')[0]))) {
             return res.redirect('/publicacion/crearPublicacion')
         }
 
         // PUBLICACION
         const post = await Publicacion.create({ titulo, contenido, idUsuario })
 
-        // IMAGENES
+        // IMAGENES (cada una con su propia licencia)
         for (const img of imagenes) {
+            const licencia = licenciaDe(img)
+            // Marca de agua y copyright llevan marca: el copyright la obliga
+            const protegida = licencia !== 'libre'
             const [tipo, base64] = img.src.split(',')
             const original = Buffer.from(base64, 'base64')
-            // Con protección, lo que se muestra es la imagen con la marca grabada
+            // Con protección, lo que se muestra es la imagen con la marca grabada (texto fijo: © usuario)
             const visible = protegida
                 ? await aplicarMarcaDeAgua(original, `© ${res.locals.currentUser.username}`)
                 : original
@@ -175,7 +179,7 @@ export const postCrearPublicacion = async (req, res) => {
                 titulo: img.name,
                 metadata: tipo,
                 watermark: protegida,
-                copyright: Boolean(copyright)
+                copyright: licencia === 'copyright'
             })
             // Llena la tabla relación ImagenesPublicacion
             await post.addImagen(imagenCreada)
