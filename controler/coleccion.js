@@ -53,23 +53,17 @@ async function buscarItem(tipo, id) {
     return imagen ? { tipo, id: imagen.idImagen, titulo: imagen.titulo, volver: `/imagen/${imagen.idImagen}` } : null
 }
 
-// Lista las colecciones de un usuario. Sin username en la URL, muestra las propias
+// Lista las colecciones del usuario logueado. Son privadas: nadie ve las de otro
 export async function listarColecciones(req, res) {
     try {
         const actual = res.locals.currentUser
-        const duenio = await Usuario.findOne({
-            where: { username: req.params.username || actual.username },
-            attributes: ['idUsuario', 'username', 'firstName']
-        })
-        // Si el usuario no existe o fue borrado o baneado, vuelve al inicio
-        if (!duenio) return res.redirect('/publicaciones')
 
         const colecciones = await Coleccion.findAll({
-            where: { idUsuario: duenio.idUsuario },
+            where: { idUsuario: actual.id },
             order: [['createdAt', 'DESC']]
         })
 
-        // Cuenta lo guardado en cada colección (sin filtrar lo oculto)
+        // Cuenta lo guardado en cada colección
         const lista = await Promise.all(colecciones.map(async c => ({
             ...c.toJSON(),
             cantPublicaciones: await c.countPublicacions(),
@@ -77,8 +71,8 @@ export async function listarColecciones(req, res) {
         })))
 
         res.render('coleccion/colecciones', {
-            Duenio: duenio.toJSON(),
-            EsDuenio: duenio.idUsuario === actual.id,
+            Duenio: actual,
+            EsDuenio: true,
             Colecciones: lista
         })
     } catch (error) {
@@ -90,8 +84,10 @@ export async function listarColecciones(req, res) {
 // Muestra una colección con sus publicaciones e imagenes visibles
 export async function verColeccion(req, res) {
     try {
-        const coleccion = await Coleccion.findByPk(req.params.id, {
-            // required: true => si el dueño borro su cuenta o fue baneado, la coleccion no se ve
+        // Solo el dueño puede ver su colección (son privadas)
+        const coleccion = await Coleccion.findOne({
+            where: { idColeccion: req.params.id, idUsuario: res.locals.currentUser.id },
+            // required: true => si el dueño borró su cuenta o fue baneado, la colección no se ve
             include: [{ model: Usuario, required: true, attributes: ['username', 'firstName'] }]
         })
         if (!coleccion) return res.redirect('/colecciones')
@@ -291,4 +287,30 @@ export async function quitarItem(req, res) {
         console.log(error)
     }
     res.redirect(`/coleccion/${id}`)
+}
+
+const NOMBRE_FAVORITOS = 'Favoritos'
+
+// Marca o desmarca una publicación como favorita (botón ⭐).
+// Los favoritos son una colección privada llamada "Favoritos", que se crea sola
+export async function toggleFavorito(req, res) {
+    try {
+        const item = await buscarItem('publicacion', req.params.id)
+        if (!item) return res.redirect('/publicaciones')
+
+        // Busca la colección Favoritos del usuario o la crea la primera vez
+        const [favoritos] = await Coleccion.findOrCreate({
+            where: { idUsuario: res.locals.currentUser.id, nombre: NOMBRE_FAVORITOS },
+            defaults: { descripcion: 'Mis publicaciones favoritas' }
+        })
+
+        // Si ya estaba, la saca; si no estaba, la agrega
+        if (await favoritos.hasPublicacion(item.id)) await favoritos.removePublicacion(item.id)
+        else await favoritos.addPublicacion(item.id)
+
+        res.redirect(`/publicacion/${item.id}`)
+    } catch (error) {
+        console.log(error)
+        res.redirect('/publicaciones')
+    }
 }

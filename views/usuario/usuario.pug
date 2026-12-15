@@ -17,8 +17,6 @@ block content
         else 
             h1 Perfil de #{Usuario.firstName || Usuario.username}
         p Cuenta creada desde el #{new Date(Usuario.createdAt).toLocaleDateString('es-AR')}
-        //-Coleccion
-        a(href=`/usuario/${Usuario.username}/colecciones`) Colecciones
         //-Seguir
         if currentUser && currentUser.username !== Usuario.username
             form(action=`/usuario/${Usuario.username}/${Usuario.idUsuario}/seguir` method="POST")

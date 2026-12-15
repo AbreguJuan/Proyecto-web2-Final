@@ -9,7 +9,8 @@ import {
     eliminarColeccion,
     getGuardar, 
     postGuardar, 
-    quitarItem
+    quitarItem,
+    toggleFavorito
 } from '../controler/coleccion.js'
 import { authMiddleware } from '../middleware/autentificacion.js'
 
@@ -17,7 +18,6 @@ const coleccionRouter = Router()
 
 // Listas de colecciones (las propias, o las de otro usuario)
 coleccionRouter.get('/colecciones', authMiddleware, listarColecciones)
-coleccionRouter.get('/usuario/:username/colecciones', authMiddleware, listarColecciones)
 // Crear
 coleccionRouter.get('/colecciones/nueva', authMiddleware, getCrearColeccion)
 coleccionRouter.post('/colecciones/nueva', authMiddleware, postCrearColeccion)
@@ -31,5 +31,7 @@ coleccionRouter.post('/coleccion/:id/editar', authMiddleware, postEditarColeccio
 coleccionRouter.post('/coleccion/:id/eliminar', authMiddleware, eliminarColeccion)
 // Sacar un elemento de la colección
 coleccionRouter.post('/coleccion/:id/quitar/:tipo/:idItem', authMiddleware, quitarItem)
+// Marcar o desmarcar una publicación como favorita
+coleccionRouter.post('/publicacion/:id/favorito', authMiddleware, toggleFavorito)
 
 export default coleccionRouter

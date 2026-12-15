@@ -20,6 +20,7 @@ import {
 } from "../controler/comentario.js"
 import { mostrarSeguidos } from '../controler/seguidos.js'
 import { authMiddleware, authOpcional } from '../middleware/autentificacion.js'
+import { Coleccion } from '../modelos/tablas/Coleccion.js'
 
 const publicacionRouter = Router()
 

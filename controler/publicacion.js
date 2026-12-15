@@ -16,6 +16,7 @@ import { PublicacionEtiqueta } from '../modelos/tablas/PublicacionEtiqueta.js'
 import { PublicacionComentario } from '../modelos/tablas/PublicacionComentarios.js'
 import { ColeccionPublicaciones } from '../modelos/tablas/ColeccionPublicaciones.js'
 import { Mensajes } from '../modelos/tablas/Mensajes.js'
+import { Coleccion } from '../modelos/tablas/Coleccion.js'
 //IMPORT SCRIPT DE UTILS
 import { aplicarMarcaDeAgua } from '../utils/marcaAgua.js'
 import { borrarPublicacionCompleta } from '../utils/borrado.js'
@@ -82,6 +83,15 @@ export async function mostrarPublicacion(req, res) {
             ...img,
             solicitud: (solicitudes.find(s => s.idImagen === img.idImagen) || {}).estado
         }))
+
+        // ¿La publicación está en los Favoritos del usuario? (para mostrar el botón ⭐ correcto)
+        publicacionJson.esFavorita = false
+        if (res.locals.currentUser) {
+            const favoritos = await Coleccion.findOne({
+                where: { idUsuario: res.locals.currentUser.id, nombre: 'Favoritos' }
+            })
+            if (favoritos) publicacionJson.esFavorita = await favoritos.hasPublicacion(publicacionJson.idPublicacion)
+        }
 
         publicacionJson.MeGustas = meGustas
 

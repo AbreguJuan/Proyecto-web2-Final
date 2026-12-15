@@ -42,6 +42,11 @@ block content
                 if currentUser && currentUser.username !== Publicacion.Autor.username
                     form(action=`/usuario/${Publicacion.Autor.username}/${Publicacion.Autor.idUsuario}/seguir` method="POST")
                         button(type="submit") Seguir
+                //Coleccion
+                if currentUser
+                    form(action=`/publicacion/${Publicacion.idPublicacion}/favorito` method="POST")
+                        button(type="submit") #{Publicacion.esFavorita ? '★ Quitar de favoritos' : '☆ Agregar a favoritos'}
+                    a(href=`/coleccion/guardar/publicacion/${Publicacion.idPublicacion}`) Guardar en una colección
                 div.megusta
                     - const vals = Publicacion.Valoracions || []
                     //- Busco si el usuario logueado ya votó esta publicación
@@ -81,9 +86,6 @@ block content
                                     span Usuario eliminado
                                     p.censurado [Comentario censurado]
                                 p #{new Date(comentario.createdAt).toLocaleDateString('es-AR')}
-                            //-Coleccion
-                            if currentUser
-                                a(href=`/coleccion/guardar/publicacion/${Publicacion.idPublicacion}`) Guardar en una colección
                             //-Denunciar: solo comentarios de otros usuarios
                             if currentUser && autor && currentUser.username !== autor.username
                                 a(href=`/publicacion/${Publicacion.idPublicacion}/comentario/${comentario.idComentario}/denunciar`) Denunciar
