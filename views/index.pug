@@ -1,10 +1,46 @@
 extends layout.pug
 
-
-
 block content
-    hi Pagina Index 
-    p Bienvenido a la pagina principal de nuestro proyecto final de WEB2. En esta pagina podras encontrar toda la informacion relacionada con nuestro proyecto, asi como tambien acceder a las diferentes secciones de la aplicacion.
-    p Para comenzar, puedes registrarte o ingresar a tu cuenta para acceder a todas las funcionalidades
+    //-Tarjeta de una publicación (se usa en las dos secciones)
+    mixin tarjeta(post)
+        div.publicacion
+            if post.imagen
+                a(href=`/publicacion/${post.idPublicacion}`)
+                    img(src=post.imagen.src, alt=post.titulo, class=(post.imagen.copyright ? 'protegida' : ''))
+            div.publicacion-body
+                a(href=`/publicacion/${post.idPublicacion}`)
+                    h2 #{post.titulo}
+                p.valoracion
+                    if post.votos > 0
+                        | ⭐ #{post.promedio} (#{post.votos} #{post.votos === 1 ? 'valoración' : 'valoraciones'})
+                    else
+                        | Sin valoraciones
+                div.etiquetas
+                    each etiqueta in post.Etiqueta
+                        span.etiqueta #{etiqueta.etiqueta}
+                p Por #{post.Autor.firstName || post.Autor.username}
 
-    
+    h1 Fotaza
+    if EsAnonimo
+        div.banner-anonimo
+            p Estás viendo solo el contenido público (imágenes sin copyright ni marca de agua).
+            a(href="/ingresar") Iniciá sesión
+            |  o 
+            a(href="/registrarse") registrate
+            |  para ver todo, comentar, valorar y guardar.
+
+    if Destacadas.length > 0
+        h2.seccion-titulo Destacadas
+        p.subtitulo-home Las mejor valoradas por la comunidad
+        div.grilla
+            each post in Destacadas
+                +tarjeta(post)
+
+    h2.seccion-titulo Descubrí más
+    p.subtitulo-home Una selección distinta cada vez que entrás
+    if Descubri.length > 0
+        div.grilla
+            each post in Descubri
+                +tarjeta(post)
+    else if Destacadas.length === 0
+        p Todavía no hay publicaciones para mostrar

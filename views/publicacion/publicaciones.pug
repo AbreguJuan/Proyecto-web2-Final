@@ -39,7 +39,8 @@ block content
                                     option(value="4") ⭐⭐⭐⭐
                                     option(value="5") ⭐⭐⭐⭐⭐
                                 button(type="submit") Valorar
-                            p Promedio: #{post.Valoracions && post.Valoracions.length ? (post.Valoracions.reduce((a, b) => a + b.puntuacion, 0) / post.Valoracions.length).toFixed(1) : 'Sin valoraciones'} ⭐
+                            - const vals = post.Valoracions || []
+                            p Promedio: #{vals.length ? (vals.reduce((a, b) => a + b.puntuacion, 0) / vals.length).toFixed(1) : '-'} ⭐ (#{vals.length} #{vals.length === 1 ? 'valoración' : 'valoraciones'})
                         a(href=`/publicacion/${post.idPublicacion}`) Comentarios (#{post.Comentarios ? post.Comentarios.length : 0})
                         if currentUser && currentUser.username === post.Autor.username
                             a(href=`/publicacion/${post.idPublicacion}/editar`) Editar

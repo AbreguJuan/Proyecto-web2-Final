@@ -718,3 +718,28 @@ form.quitar {
     background: none;
     margin: 8px 0 0 0;
 }
+
+/* ===== HOME ===== */
+.banner-anonimo {
+    background-color: var(--surface);
+    border: 1px solid var(--gold);
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    font-size: 14px;
+}
+
+.seccion-titulo {
+    margin: 30px 0 4px 0;
+}
+
+.subtitulo-home {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.valoracion {
+    color: var(--gold);
+    font-size: 12px;
+    margin: 6px 0;
+}

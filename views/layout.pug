@@ -7,6 +7,8 @@ html
     body 
         nav
             ul
+                li
+                    a(href='/') Inicio
                 if currentUser
                     li
                         a(href='/usuario/' + currentUser.username) #{currentUser.firstName || currentUser.username}

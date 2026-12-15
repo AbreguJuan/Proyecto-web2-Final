@@ -18,7 +18,7 @@ import {
     borrarComentario,
     toggleComentarios 
 } from "../controler/comentario.js"
-import { authMiddleware } from '../middleware/autentificacion.js'
+import { authMiddleware, authOpcional } from '../middleware/autentificacion.js'
 
 const publicacionRouter = Router()
 
@@ -31,7 +31,10 @@ publicacionRouter.get('/publicacion/crearPublicacion', authMiddleware, getCrearP
 
 publicacionRouter.post('/publicacion/crearPublicacion', authMiddleware, postCrearPublicacion)
 
-publicacionRouter.get('/publicacion/:id', authMiddleware, mostrarPublicacion)
+// El detalle es público: un visitante puede verlo si la publicación es pública
+publicacionRouter.get('/publicacion/:id', authOpcional, mostrarPublicacion)
+
+//publicacionRouter.get('/publicacion/:id', authMiddleware, mostrarPublicacion)
 
 publicacionRouter.post('/publicacion/:id/comentario', authMiddleware, postPublicarComentario)
 

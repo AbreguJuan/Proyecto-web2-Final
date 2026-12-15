@@ -21,6 +21,7 @@ import { aplicarMarcaDeAgua } from '../utils/marcaAgua.js'
 import { borrarPublicacionCompleta } from '../utils/borrado.js'
 import { tieneDenunciaActiva } from '../utils/denuncias.js'
 import { notificar, nombreDe } from '../utils/notificaciones.js'
+import { esPublica } from '../utils/publico.js'
 
 //Muestra la publicacion seleccionada (findOne)
 export async function mostrarPublicacion(req, res) {
@@ -53,13 +54,19 @@ export async function mostrarPublicacion(req, res) {
         })
 
         const publicacionJson = publicacion.toJSON()
+
+        // Un visitante sin sesión solo puede ver publicaciones públicas
+        if (!res.locals.currentUser && !esPublica(publicacionJson)) {
+            return res.redirect('/ingresar')
+        }
+
         publicacionJson.Imagens = publicacionJson.Imagens.map(img => ({
             ...img,
             src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
         }))
 
         // Solicitudes de derechos que hizo el usuario sobre las imágenes de este post
-        const solicitudes = publicacionJson.Imagens.length
+        const solicitudes = res.locals.currentUser && publicacionJson.Imagens.length
             ? await Mensajes.findAll({
                 where: {
                     tipo: 'solicitud',

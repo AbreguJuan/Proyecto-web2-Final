@@ -45,3 +45,33 @@ export function soloAdmin(req, res, next) {
     }
     next()
 }
+
+// Igual que authMiddleware, pero si no hay sesión deja pasar como visitante en vez de redirigir
+export async function authOpcional(req, res, next) {
+    try {
+        const sesion = req.session.Usuario
+        if (sesion) {
+            const usuario = await Usuario.findByPk(Number(sesion.id), {
+                attributes: ['idUsuario', 'username', 'firstName', 'lastName', 'esAdmin']
+            })
+            // Si la cuenta ya no existe (borrada o baneada), se la trata como visitante
+            if (usuario) {
+                res.locals.currentUser = {
+                    id: usuario.idUsuario,
+                    username: usuario.username,
+                    firstName: usuario.firstName,
+                    lastName: usuario.lastName,
+                    esAdmin: usuario.esAdmin
+                }
+                // Contador de notificaciones sin ver, para el menú
+                res.locals.noVistas = await Notificaciones.count({
+                    where: { idUsuario: usuario.idUsuario, visto: false }
+                })
+            }
+        }
+    } catch (error) {
+        // Ante un error sigue como visitante: estas páginas no exigen sesión
+        console.log('Error en authOpcional:', error)
+    }
+    next()
+}
