@@ -743,3 +743,44 @@ form.quitar {
     font-size: 12px;
     margin: 6px 0;
 }
+
+/* ===== BUSCADOR CON FILTROS ===== */
+/* Grilla: los campos se acomodan solos según el ancho de la pantalla */
+form.filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    align-items: end;
+    padding: 16px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    margin-bottom: 30px;
+}
+
+form.filtros .campo {
+    margin: 0;
+}
+
+/* Todos los campos con el mismo tamaño y estilo */
+form.filtros input,
+form.filtros select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 14px;
+    color-scheme: dark; /* hace claras las flechas y el ícono del calendario */
+}
+
+form.filtros input::placeholder {
+    color: var(--text-muted);
+}
+
+/* Botón y link "Limpiar" juntos, dentro del cuadro */
+form.filtros .acciones {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}

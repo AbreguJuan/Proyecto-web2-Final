@@ -8,9 +8,45 @@ block content
         a(href='/publicacion/crearPublicacion') Crear nueva publicación
     
     div
-        form(action="/publicaciones/buscar" method="GET")
-            input(type="text", name="buscar", placeholder="Buscar por etiqueta o usuario")
-            button(type="submit") Buscar
+        - const f = filtros || {}
+        form.filtros(action="/publicaciones/buscar" method="GET")
+            div.campo
+                label Texto
+                input(type="text", name="q", value=f.q, placeholder="Título o descripción")
+            div.campo
+                label Etiqueta
+                input(type="text", name="etiqueta", value=f.etiqueta, placeholder="Ej: paisaje")
+            div.campo
+                label Usuario
+                input(type="text", name="usuario", value=f.usuario, placeholder="Ej: ana")
+            div.campo
+                label Valoración mínima
+                select(name="minVal")
+                    option(value="") Cualquiera
+                    each n in [1, 2, 3, 4, 5]
+                        option(value=n, selected=(String(f.minVal) === String(n))) #{n}+ ⭐
+            div.campo
+                label Desde
+                input(type="date", name="desde", value=f.desde)
+            div.campo
+                label Hasta
+                input(type="date", name="hasta", value=f.hasta)
+            div.campo
+                label Licencia
+                select(name="licencia")
+                    option(value="todas", selected=(f.licencia === 'todas')) Cualquiera
+                    option(value="libre", selected=(f.licencia === 'libre')) Sin copyright
+                    option(value="copyright", selected=(f.licencia === 'copyright')) Con copyright
+            div.campo
+                label Ordenar por
+                select(name="orden")
+                    option(value="recientes", selected=(f.orden === 'recientes')) Más recientes
+                    option(value="antiguas", selected=(f.orden === 'antiguas')) Más antiguas
+                    option(value="mejor", selected=(f.orden === 'mejor')) Mejor valoradas
+                    option(value="votadas", selected=(f.orden === 'votadas')) Más votadas
+            div.campo.acciones
+                button(type="submit") Buscar
+                a(href="/publicaciones") Limpiar
 
     div.grilla
         if Publicacion && Publicacion.length > 0
@@ -45,6 +81,6 @@ block content
                         if currentUser && currentUser.username === post.Autor.username
                             a(href=`/publicacion/${post.idPublicacion}/editar`) Editar
         else
-            h1 No se encontraron publicaciones
+            h2 #{buscando ? 'Ninguna publicación coincide con tu búsqueda.' : 'No hay publicaciones.'}
 
     

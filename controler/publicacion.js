@@ -190,42 +190,92 @@ export const postCrearPublicacion = async (req, res) => {
         res.redirect('/publicacion/crearPublicacion')
     }
 }
-// Busca publicaciones por etiqueta o por nombre de usuario
+// Buscador con filtros combinables.
 export async function buscarPublicaciones(req, res) {
-    const { buscar } = req.query
+    // Filtros que llegan por la URL (?q=...&etiqueta=...); si no vienen quedan vacíos
+    const {
+        q = '', etiqueta = '', usuario = '',
+        minVal = '', desde = '', hasta = '',
+        licencia = 'todas', orden = 'recientes'
+    } = req.query
+
     try {
+        const where = { oculto: false }
+
+        // Texto: busca en el título o en la descripción
+        if (q.trim()) {
+            where[Op.or] = [
+                { titulo: { [Op.iLike]: `%${q.trim()}%` } },
+                { contenido: { [Op.iLike]: `%${q.trim()}%` } }
+            ]
+        }
+
+        // Rango de fechas (el "hasta" incluye todo ese día)
+        if (desde || hasta) {
+            where.createdAt = {}
+            if (desde) where.createdAt[Op.gte] = new Date(`${desde}T00:00:00`)
+            if (hasta) where.createdAt[Op.lte] = new Date(`${hasta}T23:59:59`)
+        }
+
+        // Usuario: si se pidió, el join con el autor pasa a filtrar
+        const incluirAutor = { model: Usuario, as: 'Autor', required: true }
+        if (usuario.trim()) {
+            incluirAutor.where = { username: { [Op.iLike]: `%${usuario.trim()}%` } }
+        }
+
         const publicaciones = await Publicacion.findAll({
+            where,
             include: [
-                { model: Usuario, as: 'Autor', required: false },
+                incluirAutor,
                 { model: Imagen, attributes: { exclude: ['original'] } },
-                { model: Etiqueta, required: false },
+                { model: Etiqueta },
                 { model: Comentario, where: { oculto: false }, required: false },
                 { model: Valoracion }
             ],
-            where: {
-                oculto: false,
-                [Op.or]: [
-                    { '$Autor.username$': { [Op.iLike]: `%${buscar}%` } },
-                    { '$Etiqueta.etiqueta$': { [Op.iLike]: `%${buscar}%` } }
-                ]
-            },
             order: [['createdAt', 'DESC']]
         })
 
-        // Descarta los posts cuyo autor fue borrado (va DESPUÉS del findAll)
-        const visibles = publicaciones.filter(post => post.Autor)
+        let lista = publicaciones.map(post => post.toJSON())
 
-        // Convierte las imágenes a base64 (ahora recorre visibles, no publicaciones)
-        const publicacionesConImagenes = visibles.map(post => {
-            const postJson = post.toJSON()
-            postJson.Imagens = postJson.Imagens.map(img => ({
+        // Etiqueta: la publicación debe tener alguna etiqueta que coincida
+        if (etiqueta.trim()) {
+            const buscada = etiqueta.trim().toLowerCase()
+            lista = lista.filter(p => (p.Etiqueta || []).some(e => e.etiqueta.includes(buscada)))
+        }
+
+        // Promedio de cada publicación (se guarda en el objeto para usarlo abajo y en la vista)
+        lista.forEach(p => {
+            const vals = p.Valoracions || []
+            p.cantidadVotos = vals.length
+            p.promedio = vals.length ? vals.reduce((a, v) => a + v.puntuacion, 0) / vals.length : 0
+        })
+
+        // Valoración mínima
+        if (minVal) lista = lista.filter(p => p.promedio >= Number(minVal))
+
+        // Licencia: "copyright" si alguna imagen está protegida, "libre" si ninguna
+        if (licencia === 'copyright') lista = lista.filter(p => p.Imagens.some(i => i.copyright))
+        if (licencia === 'libre') lista = lista.filter(p => !p.Imagens.some(i => i.copyright))
+
+        // Orden (el de "recientes")
+        if (orden === 'antiguas') lista.reverse()
+        if (orden === 'mejor') lista.sort((a, b) => b.promedio - a.promedio || b.cantidadVotos - a.cantidadVotos)
+        if (orden === 'votadas') lista.sort((a, b) => b.cantidadVotos - a.cantidadVotos)
+
+        // Imágenes a base64
+        lista.forEach(p => {
+            p.Imagens = p.Imagens.map(img => ({
                 ...img,
                 src: `${img.metadata},${Buffer.from(img.contenido).toString('base64')}`
             }))
-            return postJson
         })
 
-        res.render('publicacion/publicaciones', { Publicacion: publicacionesConImagenes })
+        // "filtros" se manda a la vista para que el formulario recuerde lo que se escribió
+        res.render('publicacion/publicaciones', {
+            Publicacion: lista,
+            filtros: { q, etiqueta, usuario, minVal, desde, hasta, licencia, orden },
+            buscando: true
+        })
     } catch (error) {
         console.log(error)
         res.redirect('/publicaciones')
