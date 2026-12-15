@@ -18,6 +18,7 @@ import {
     borrarComentario,
     toggleComentarios 
 } from "../controler/comentario.js"
+import { mostrarSeguidos } from '../controler/seguidos.js'
 import { authMiddleware, authOpcional } from '../middleware/autentificacion.js'
 
 const publicacionRouter = Router()
@@ -55,5 +56,7 @@ publicacionRouter.post('/publicacion/:id/comentarios/toggle', authMiddleware, to
 publicacionRouter.get('/etiquetas', authMiddleware, listarEtiquetas)
 // Publicaciones de una etiqueta exacta
 publicacionRouter.get('/publicaciones/etiqueta/:nombre', authMiddleware, publicacionesPorEtiqueta)
+
+publicacionRouter.get('/seguidos', authMiddleware, mostrarSeguidos)
 
 export default publicacionRouter

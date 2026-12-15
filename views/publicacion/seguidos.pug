@@ -1,0 +1,23 @@
+extends ../layout.pug
+block content
+    h1 Publicaciones de usuarios que sigo
+    if sinSeguidos
+        p Todavía no seguís a nadie. 
+            a(href='/usuarios') Buscá usuarios para seguir
+    else if Publicacion.length === 0
+        p Los usuarios que seguís todavía no publicaron nada.
+    else
+        div.grilla
+            each post in Publicacion
+                div.publicacion
+                    //- Misma imagen que usos en publicaciones.pug
+                    each img in post.Imagens
+                        a(href=`/publicacion/${post.idPublicacion}`)
+                            img(src=img.src, class=(img.copyright ? 'protegida' : ''))
+                    div.publicacion-body
+                        a(href=`/publicacion/${post.idPublicacion}`)
+                            h2 #{post.titulo}
+                        a(href=`/usuario/${post.Autor.username}`) #{post.Autor.username}
+                        div.etiquetas
+                            each e in post.Etiqueta
+                                span.etiqueta #{e.etiqueta}
